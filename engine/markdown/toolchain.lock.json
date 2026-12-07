@@ -1,0 +1,68 @@
+{
+ "downloads": [
+  {
+   "name": "wasi-sdk",
+   "role": "toolchain",
+   "sha256": "fa1b236d847fa6ab5abecb08b8c1807178818f68b33029845eb15157d5bdbe47",
+   "url": "https://github.com/haskell-wasm/ghc-wasm-bindists/releases/download/20251219T213239/wasi-sdk.tar.gz",
+   "what": "clang/LLVM 21.1.8 + wasi-libc + libc++ sysroot, built by the haskell-wasm fork of wasi-sdk (the libc, libc++ and compiler-rt in it are LINKED into the module; their sources are the wasi-libc and llvm-project rows of inputs.json)"
+  },
+  {
+   "name": "libffi-wasm",
+   "role": "toolchain",
+   "sha256": "526f4672ef732a5d29cc560bdd19809f2149a3338f295a2ad4d9d4da38a5234b",
+   "url": "https://github.com/haskell-wasm/ghc-wasm-bindists/releases/download/20250310T060803/libffi-wasm",
+   "what": "libffi for wasm32-wasi (linked: GHC FFI)"
+  },
+  {
+   "name": "nodejs",
+   "role": "toolchain",
+   "sha256": "ee45a87822653d213ed38c09337d6302e8501c07092531919a5ec66d4b391edf",
+   "url": "https://github.com/haskell-wasm/node-static/releases/download/v25.5.0/node-v25.5.0-linux-x64-static.tar.xz",
+   "what": "runs wasm-run and the build-time Template Haskell evaluator (not linked)"
+  },
+  {
+   "name": "binaryen",
+   "role": "toolchain",
+   "sha256": "772306dcf940c93cc027bf78f8f9475750e85c30a45fd829dada493f83d54713",
+   "url": "https://github.com/haskell-wasm/binaryen/releases/download/version_125/binaryen-version_125-x86_64-linux-static.tar.gz",
+   "what": "wasm-opt 125 (not linked; our output is optimised by it)"
+  },
+  {
+   "name": "wasm32-wasi-ghc-9.14",
+   "role": "toolchain",
+   "sha256": "6b8763cae778b1effad9b667c39a998a00781521550695ff88b7391468e1a360",
+   "url": "https://github.com/haskell-wasm/ghc-wasm-bindists/releases/download/20251221T042422/wasm32-wasi-ghc-9.14.tar.xz",
+   "what": "GHC 9.14.1.20251219 cross compiler bindist (its rts, ghc-prim, ghc-internal, boot libraries are LINKED; sources: the ghc-* rows of inputs.json)"
+  },
+  {
+   "name": "cabal",
+   "role": "toolchain",
+   "sha256": "7f7d7819e71dd198f47b108ce8d8a1450f38ea705f334c2e63e4d6301dc41319",
+   "url": "https://downloads.haskell.org/cabal/cabal-install-3.14.2.0/cabal-install-3.14.2.0-x86_64-linux-alpine3_18.tar.xz",
+   "what": "cabal-install 3.14.2.0 (not linked)"
+  },
+  {
+   "name": "alex",
+   "role": "toolchain",
+   "sha256": "615956cd2fddead756718e1645d77fda6ab8d68b9dd083316cdcd3c2fd82dbde",
+   "url": "https://mirrors.kernel.org/ubuntu/pool/universe/a/alex/alex_3.3.0.0-1_amd64.deb",
+   "what": "alex 3.3.0.0 lexer generator, a NATIVE Ubuntu 24.04 build (the packages toml-parser, ... need it on PATH while cross compiling; ghc-wasm-meta's nix environment supplies it too). Build tool: its output is generated Haskell source, nothing of it is linked"
+  },
+  {
+   "name": "happy",
+   "role": "toolchain",
+   "sha256": "e8386e8d685428421833120d420debc6b12c76c4aa383f178309025cfa42562d",
+   "url": "https://mirrors.kernel.org/ubuntu/pool/universe/h/happy/happy_1.20.1.1-1_amd64.deb",
+   "what": "happy 1.20.1.1 parser generator, native Ubuntu 24.04 build; same role as alex"
+  }
+ ],
+ "ghc_flavour": "9.14",
+ "ghc_wasm_meta": {
+  "commit": "e950d94ea9a091d64ee38ff735e52d46191e76af",
+  "note": "its wasm-run/*.mjs and cabal.th.config are used; its autogen.json named the downloads below",
+  "sha256": "d27a0be9a7aba1dcebf705ae2306b9f71d22952501f4ab229a3455593c95055d",
+  "url": "https://github.com/haskell-wasm/ghc-wasm-meta/archive/e950d94ea9a091d64ee38ff735e52d46191e76af.tar.gz"
+ },
+ "schema": 1
+}
