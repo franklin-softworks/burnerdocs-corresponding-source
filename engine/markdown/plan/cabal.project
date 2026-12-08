@@ -1,0 +1,81 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- Copyright (C) 2026 Franklin Softworks LLC
+-- Part of the Franklin Softworks document conversion engine. Licensed under the
+-- GNU General Public License version 3 only (see LICENSES/GPL-3.0-only.txt).
+-- Franklin Softworks LLC may also license this file under separate terms.
+index-state: hackage.haskell.org 2026-12-05T23:56:29Z
+
+packages: .
+          pandoc-cli
+constraints: skylighting-format-blaze-html >= 0.1.2,
+             skylighting-format-context >= 0.1.0.2,
+             auto-update >= 0.2.6,
+             crypton >= 1.1.1,
+             doclayout >= 0.5.0.3
+
+package pandoc
+  flags: +embed_data_files +http
+
+if arch(wasm32)
+  tests: False
+
+  package atomic-counter
+    flags: +no-cmm
+
+  package aeson
+    flags: -ordered-keymap
+
+  package crypton
+    ghc-options: -optc-DARGON2_NO_THREADS
+
+  package digest
+    flags: -pkg-config
+
+  package pandoc
+    flags: +embed_data_files -http
+
+  package pandoc-cli
+    flags: -lua -repl -server
+    ld-options: -lwasi-emulated-process-clocks -lwasi-emulated-signal -lsetjmp
+
+  allow-newer:
+    all:base,
+    all:binary,
+    all:bytestring,
+    all:containers,
+    all:ghc-bignum,
+    all:template-haskell,
+    all:text,
+    all:time
+
+  source-repository-package
+    type: git
+    location: https://github.com/snoyberg/conduit.git
+    tag: 6b98f070fea09a3bf0a5d0897a2e27e3aa91c8fe
+    subdir: conduit-extra
+    post-checkout-command: sh -c "patch -N -p1 < ../../../wasm/patches/conduit-extra.patch"
+
+  source-repository-package
+    type: git
+    location: https://github.com/jappeace/ram.git
+    tag: 6e49475ae7b4b3545923407388690234d838dc45
+    post-checkout-command: sh -c "patch -N -p1 < ../../../wasm/patches/memory.patch"
+
+  source-repository-package
+    type: git
+    location: https://github.com/fpco/streaming-commons.git
+    tag: ca45d29704d1da3e4246ab5b8b377477a8319632
+    post-checkout-command: sh -c "patch -N -p1 < ../../../wasm/patches/streaming-commons.patch"
+
+  source-repository-package
+    type: git
+    location: https://github.com/snoyberg/xml.git
+    tag: c9f95e31b0a512ee1a34aa6ca823c2fc7352e8a5
+    subdir: xml-conduit
+    post-checkout-command: sh -c "patch -N -p1 < ../../../wasm/patches/xml-conduit.patch"
+
+  source-repository-package
+    type: git
+    location: https://github.com/haskellari/splitmix.git
+    tag: 419c763825d6e0dceb266ef64e9cbcb7e07a481f
+    post-checkout-command: sh -c "patch -N -p1 < ../../../wasm/patches/splitmix.patch"
