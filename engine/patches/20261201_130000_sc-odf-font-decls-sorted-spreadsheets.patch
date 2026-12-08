@@ -1,0 +1,58 @@
+diff --git a/sc/source/filter/xml/xmlfonte.cxx b/sc/source/filter/xml/xmlfonte.cxx
+index 6c14af4ca4fc..7bc21118a8b2 100644
+--- a/sc/source/filter/xml/xmlfonte.cxx
++++ b/sc/source/filter/xml/xmlfonte.cxx
+@@ -30,6 +30,9 @@
+ #include <stlpool.hxx>
+ #include <attrib.hxx>
+ 
++#include <algorithm>
++#include <vector>
++
+ namespace {
+ 
+ class ScXMLFontAutoStylePool_Impl: public XMLFontAutoStylePool
+@@ -59,6 +62,35 @@ void ScXMLFontAutoStylePool_Impl::AddFontItems(const sal_uInt16* pWhichIds, sal_
+                     pFont->GetFamily(), pFont->GetPitch(),
+                     pFont->GetCharSet() );
+         }
++#ifdef __EMSCRIPTEN__
++        // BUG-80: the surrogates are an unordered set of item ADDRESSES, so the order
++        // in which fonts reach Add() (which names duplicates "Arial", "Arial1", ...)
++        // followed the heap layout. Sort them by their properties, as sw does.
++        std::vector<const SvxFontItem*> aFonts;
++        for (const SfxPoolItem* pItem : pItemPool->GetItemSurrogates(nWhichId))
++            aFonts.push_back(static_cast<const SvxFontItem *>(pItem));
++        std::sort(aFonts.begin(), aFonts.end(),
++        [](const SvxFontItem* pA, const SvxFontItem* pB) -> bool
++        {
++            sal_Int32 nRet = pA->GetFamilyName().compareTo(pB->GetFamilyName());
++            if (nRet != 0)
++                return nRet < 0;
++            nRet = pA->GetStyleName().compareTo(pB->GetStyleName());
++            if (nRet != 0)
++                return nRet < 0;
++            if (pA->GetFamily() != pB->GetFamily())
++                return pA->GetFamily() < pB->GetFamily();
++            if (pA->GetPitch() != pB->GetPitch())
++                return pA->GetPitch() < pB->GetPitch();
++            return pA->GetCharSet() < pB->GetCharSet();
++        });
++        for (const SvxFontItem* pFont : aFonts)
++        {
++            Add( pFont->GetFamilyName(), pFont->GetStyleName(),
++                 pFont->GetFamily(), pFont->GetPitch(),
++                 pFont->GetCharSet() );
++        }
++#else
+         for (const SfxPoolItem* pItem : pItemPool->GetItemSurrogates(nWhichId))
+         {
+             const SvxFontItem *pFont(static_cast<const SvxFontItem *>(pItem));
+@@ -66,6 +98,7 @@ void ScXMLFontAutoStylePool_Impl::AddFontItems(const sal_uInt16* pWhichIds, sal_
+                  pFont->GetFamily(), pFont->GetPitch(),
+                  pFont->GetCharSet() );
+         }
++#endif
+     }
+ }
+ 
