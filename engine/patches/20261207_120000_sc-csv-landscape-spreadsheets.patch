@@ -1,0 +1,45 @@
+diff --git a/sc/source/ui/docshell/docsh.cxx b/sc/source/ui/docshell/docsh.cxx
+index 507c93bc5e32..337f3497836d 100644
+--- a/sc/source/ui/docshell/docsh.cxx
++++ b/sc/source/ui/docshell/docsh.cxx
+@@ -26,6 +26,12 @@
+ 
+ #include <config_features.h>
+ #include <scitems.hxx>
++#ifdef __EMSCRIPTEN__
++#include <unistd.h>
++#include <svx/pageitem.hxx>
++#include <editeng/sizeitem.hxx>
++#include <svl/style.hxx>
++#endif
+ #include <sc.hrc>
+ #include <vcl/errinf.hxx>
+ #include <editeng/justifyitem.hxx>
+@@ -1758,6 +1764,27 @@ bool ScDocShell::ConvertFrom( SfxMedium& rMedium )
+         OSL_FAIL("No Filter in ConvertFrom");
+     }
+ 
++#ifdef __EMSCRIPTEN__
++    // BUG-41: a CSV/TSV declares no page setup. The website's JavaScript CSV converter prints a table of more than six columns
++    // landscape (FG-149), and the engine printed the same table portrait once the file was too big for that converter. The
++    // worker decides (it counts the columns with the same rule) and says so with a file; it removes the file otherwise.
++    if (bRet && rMedium.GetFilter() && rMedium.GetFilter()->GetFilterName() == SC_TEXT_CSV_FILTER_NAME
++        && access("/tmp/lo_csv_landscape", F_OK) == 0)
++    {
++        if (SfxStyleSheetBase* pStyle = m_pDocument->GetStyleSheetPool()->Find(m_pDocument->GetPageStyle(0), SfxStyleFamily::Page))
++        {
++            SfxItemSet& rSet = pStyle->GetItemSet();
++            const Size aSize = rSet.Get(ATTR_PAGE_SIZE).GetSize();
++            if (aSize.Width() < aSize.Height())
++            {
++                SvxPageItem aPage(rSet.Get(ATTR_PAGE));
++                aPage.SetLandscape(true);
++                rSet.Put(aPage);
++                rSet.Put(SvxSizeItem(ATTR_PAGE_SIZE, Size(aSize.Height(), aSize.Width())));
++            }
++        }
++    }
++#endif
+     InitItems();
+     CalcOutputFactor();
+     if ( bRet && (bSetColWidths || bSetRowHeights) )
