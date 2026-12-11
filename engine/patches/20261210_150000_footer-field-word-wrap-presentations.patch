@@ -1,0 +1,150 @@
+diff --git a/editeng/source/editeng/impedit3.cxx b/editeng/source/editeng/impedit3.cxx
+index 6881bb49ae58..b0d83bfded53 100644
+--- a/editeng/source/editeng/impedit3.cxx
++++ b/editeng/source/editeng/impedit3.cxx
+@@ -28,6 +28,10 @@
+ #include <editeng/tstpitem.hxx>
+ #include <editeng/lspcitem.hxx>
+ #include <editeng/flditem.hxx>
++#include <editeng/adjustitem.hxx>
++#ifdef __EMSCRIPTEN__
++#include <unistd.h>
++#endif
+ #include <editeng/forbiddenruleitem.hxx>
+ #include "impedit.hxx"
+ #include <editeng/editeng.hxx>
+@@ -736,6 +740,20 @@ void ImpEditEngine::populateRubyInfo(ParaPortion& rParaPortion, EditLine* pLine)
+     }
+ }
+ 
++#ifdef __EMSCRIPTEN__
++// BUG-83 (p-3f0e): a header or footer FIELD wider than its line is wrapped at word boundaries and its lines get the paragraph's
++// alignment (they were wrapped at any character and drawn from the line start). The model is untouched. Kill switch: the worker
++// writes /tmp/lo_footer_field_wrap_off (release flag footerFieldWrap).
++static bool lcl_isWordWrappedField(const SvxFieldData* pData)
++{
++    if (!pData)
++        return false;
++    if (!dynamic_cast<const SvxHeaderField*>(pData) && !dynamic_cast<const SvxFooterField*>(pData))
++        return false;
++    return access("/tmp/lo_footer_field_wrap_off", F_OK) != 0;
++}
++#endif
++
+ bool ImpEditEngine::CreateLines( sal_Int32 nPara, sal_uInt32 nStartPosY )
+ {
+     assert(GetParaPortions().exists(nPara) && "Portion paragraph index is not valid");
+@@ -1230,6 +1248,13 @@ bool ImpEditEngine::CreateLines( sal_Int32 nPara, sal_uInt32 nStartPosY )
+                             sal_Int32 nLastCellBreak(0);
+                             sal_Int32 nLineStartX(0);
+                             nLineStartX = -nTmpWidth;
++#ifdef __EMSCRIPTEN__
++                            // BUG-83 (p-3f0e): break a header/footer field at word boundaries
++                            const SvxFieldItem* pWrapFieldItem = dynamic_cast<const SvxFieldItem*>(pNextFeature->GetItem());
++                            const bool bWordWrapField = lcl_isWordWrappedField(pWrapFieldItem ? pWrapFieldItem->GetField() : nullptr);
++                            sal_Int32 nLineStartIdx(0);
++                            sal_Int32 nWordStart(0);
++#endif
+ 
+                             // always add 1st line break (safe, we already know we are larger than nXWidth)
+                             pExtraInfo->lineBreaksList.push_back(0);
+@@ -1238,6 +1263,11 @@ bool ImpEditEngine::CreateLines( sal_Int32 nPara, sal_uInt32 nStartPosY )
+                             {
+                                 if(a == nNextCellBreak)
+                                 {
++#ifdef __EMSCRIPTEN__
++                                    if (bWordWrapField && a > nLineStartIdx && a > 0 && aFieldValue[a - 1] == ' ')
++                                        nWordStart = a;
++                                    sal_Int32 nBreakAt(a);
++#endif
+                                     // check width
+                                     if(aTmpDXArray[a] - nLineStartX > nXWidth)
+                                     {
+@@ -1246,7 +1276,13 @@ bool ImpEditEngine::CreateLines( sal_Int32 nPara, sal_uInt32 nStartPosY )
+                                         // line break twice for very tall frames
+                                         if(0 != a)
+                                         {
++#ifdef __EMSCRIPTEN__
++                                            if (bWordWrapField && nWordStart > nLineStartIdx && nWordStart < a)
++                                                nBreakAt = nWordStart;
++                                            pExtraInfo->lineBreaksList.push_back(nBreakAt);
++#else
+                                             pExtraInfo->lineBreaksList.push_back(a);
++#endif
+                                             // the following lines may be different sized
+                                             if (nStartX > nStartXNextLine)
+                                             {
+@@ -1266,7 +1302,28 @@ bool ImpEditEngine::CreateLines( sal_Int32 nPara, sal_uInt32 nStartPosY )
+                                         }
+ 
+                                         // moveLineStart forward in X
++#ifdef __EMSCRIPTEN__
++                                        if (nBreakAt < a)
++                                        {
++                                            // a word break: the line starts at the word; if the word alone is wider than the line, the
++                                            // current character gets a break of its own, as before
++                                            nLineStartX = aTmpDXArray[nBreakAt - 1];
++                                            nLineStartIdx = nBreakAt;
++                                            if (aTmpDXArray[a] - nLineStartX > nXWidth)
++                                            {
++                                                pExtraInfo->lineBreaksList.push_back(a);
++                                                nLineStartX = aTmpDXArray[nLastCellBreak];
++                                                nLineStartIdx = a;
++                                            }
++                                        }
++                                        else
++                                        {
++                                            nLineStartX = aTmpDXArray[nLastCellBreak];
++                                            nLineStartIdx = a;
++                                        }
++#else
+                                         nLineStartX = aTmpDXArray[nLastCellBreak];
++#endif
+                                     }
+ 
+                                     // update CellBreak iteration values
+@@ -3776,8 +3833,15 @@ void ImpEditEngine::Paint( OutputDevice& rOutDev, tools::Rectangle aClipRect, Po
+                                         itSubLines = pExtraInfo->lineBreaksList.begin();
+                                     }
+ 
++#ifdef __EMSCRIPTEN__
++                                    // BUG-83 (p-3f0e): only a line that holds nothing but the field is aligned by its sub-lines
++                                    bool bAlignSubLine = false;
++#endif
+                                     if( bParsingFields )
+                                     {
++#ifdef __EMSCRIPTEN__
++                                        bAlignSubLine = pLine->GetStartPortion() == pLine->GetEndPortion();
++#endif
+                                         if( itSubLines != pExtraInfo->lineBreaksList.begin() )
+                                         {
+                                             // only use GetMaxAscent(), pLine->GetHeight() will not
+@@ -3836,6 +3900,28 @@ void ImpEditEngine::Paint( OutputDevice& rOutDev, tools::Rectangle aClipRect, Po
+                                     aTmpFont.QuickGetTextSize( GetRefDevice(), aText, nTextStart, nTextLen,
+                                         &aTmpDXArray );
+                                     pDXArray = KernArraySpan(aTmpDXArray);
++#ifdef __EMSCRIPTEN__
++                                    if (bAlignSubLine && pExtraInfo && nTextLen > 0 && !rTextPortion.IsRightToLeft())
++                                    {
++                                        const SvxFieldItem* pAlignItem = dynamic_cast<const SvxFieldItem*>(pAttr->GetItem());
++                                        if (pAlignItem && lcl_isWordWrappedField(pAlignItem->GetField()))
++                                        {
++                                            const SvxAdjust eAdjust = rParaPortion.GetNode()->GetContentAttribs().GetItem(EE_PARA_JUST).GetAdjust();
++                                            if (eAdjust == SvxAdjust::Center || eAdjust == SvxAdjust::Right)
++                                            {
++                                                sal_Int32 nVisible = nTextLen;
++                                                while (nVisible > 0 && aText[nTextStart + nVisible - 1] == ' ')
++                                                    --nVisible;
++                                                const tools::Long nSubWidth = nVisible > 0 ? aTmpDXArray[nVisible - 1] : 0;
++                                                tools::Long nShift = pExtraInfo->nOrgWidth - nSubWidth;
++                                                if (eAdjust == SvxAdjust::Center)
++                                                    nShift /= 2;
++                                                if (nShift > 0)
++                                                    adjustXDirectionAware(aTmpPos, nShift);
++                                            }
++                                        }
++                                    }
++#endif
+ 
+                                     // add a meta file comment if we record to a metafile
+                                     if( bMetafileValid )
