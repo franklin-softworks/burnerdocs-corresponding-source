@@ -1,0 +1,13 @@
+--- a/solenv/gbuild/platform/EMSCRIPTEN_INTEL_GCC.mk
++++ b/solenv/gbuild/platform/EMSCRIPTEN_INTEL_GCC.mk
+@@ -25,8 +25,8 @@
+ # Memory growth: 256MB initial, up to 4GB for large files
+ gb_EMSCRIPTEN_LDFLAGS += -s INITIAL_MEMORY=256MB -s MAXIMUM_MEMORY=4GB -s ALLOW_MEMORY_GROWTH=1
+ 
+-# Stack size for main thread
+-gb_EMSCRIPTEN_LDFLAGS += -sSTACK_SIZE=131072
++# Stack size for main thread: 1 MiB, placed before the static data, so a stack overflow traps instead of overwriting globals
++gb_EMSCRIPTEN_LDFLAGS += -sSTACK_SIZE=1048576 -sGLOBAL_BASE=1114112 -Wl,--stack-first
+ 
+ # To keep the link time (and memory) down, prevent all rewriting options from wasm-emscripten-finalize
+ # See emscripten.py, finalize_wasm, modify_wasm = True
