@@ -1,0 +1,121 @@
+diff --git a/sc/source/ui/inc/printfun.hxx b/sc/source/ui/inc/printfun.hxx
+index 2fa314daed79..2ae81b7130b6 100644
+--- a/sc/source/ui/inc/printfun.hxx
++++ b/sc/source/ui/inc/printfun.hxx
+@@ -173,6 +173,9 @@ public:
+     size_t m_nPagesX;
+     size_t m_nPagesY;
+     size_t m_nTotalY;
++    // pages left out because they are empty (only with "skip empty pages");
++    // 0 means every page of the grid is printed
++    size_t m_nHiddenPages;
+ 
+     PrintPageRangesInput m_aInput;
+ 
+diff --git a/sc/source/ui/view/printfun.cxx b/sc/source/ui/view/printfun.cxx
+index 90e4fda9d30e..c34c8456a2aa 100644
+--- a/sc/source/ui/view/printfun.cxx
++++ b/sc/source/ui/view/printfun.cxx
+@@ -2710,6 +2710,11 @@ tools::Long ScPrintFunc::DoPrint( const MultiSelection& rPageRanges,
+     tools::Long nPrinted = 0;
+     tools::Long nEndPage = rPageRanges.GetTotalRange().Max();
+ 
++    // first and last selected page number (the selections are sorted)
++    const sal_Int32 nSelRanges = rPageRanges.GetRangeCount();
++    const tools::Long nFirstSel = nSelRanges > 0 ? rPageRanges.GetRange(0).Min() : 0;
++    const tools::Long nLastSel = nSelRanges > 0 ? rPageRanges.GetRange(nSelRanges - 1).Max() : -1;
++
+     sal_uInt16 nRepeats = 1;
+     if (bMultiArea)
+         nRepeats = rDoc.GetPrintRangeCount(nPrintTab);
+@@ -2728,7 +2733,51 @@ tools::Long ScPrintFunc::DoPrint( const MultiSelection& rPageRanges,
+         size_t nCountX;
+         size_t nCountY;
+ 
+-        if (aTableParam.bTopDown)                           // top-bottom
++        if ((!aTableParam.bSkipEmpty || m_aRanges.m_nHiddenPages == 0) && nSelRanges > 0)
++        {
++            // Every page of this range is printed (none is skipped as empty), so
++            // the page number of page k is known without walking the pages before it.
++            // The walk below costs time proportional to ALL pages for every
++            // call, and a PDF export calls DoPrint twice per page, so the
++            // export of N pages was quadratic. Visit only the pages that can
++            // be selected: the same PrintPage calls in the same order.
++            const size_t nPagesX = m_aRanges.m_nPagesX;
++            const size_t nPagesY = m_aRanges.m_nPagesY;
++            const size_t nTotal = nPagesX * nPagesY;
++            const tools::Long nBase = nPageNo + nStartPage + 1;   // number of page 0
++            tools::Long nFrom = nFirstSel - nBase;
++            if (nFrom < 0)
++                nFrom = 0;
++            tools::Long nTo = nLastSel - nBase;
++            if (nTo >= static_cast<tools::Long>(nTotal))
++                nTo = static_cast<tools::Long>(nTotal) - 1;
++            for (tools::Long nK = nFrom; nK <= nTo; ++nK)
++            {
++                if (!rPageRanges.IsSelected(nBase + nK))
++                    continue;
++                if (aTableParam.bTopDown)
++                {
++                    nCountX = nK / nPagesY;
++                    nCountY = nK % nPagesY;
++                }
++                else
++                {
++                    nCountY = nK / nPagesX;
++                    nCountX = nK % nPagesX;
++                }
++                OSL_ENSURE(nCountX < m_aRanges.m_xPageEndX->size(), "vector access error for aPageEndX (!)");
++                nX1 = nCountX == 0 ? nStartCol : (*m_aRanges.m_xPageEndX)[nCountX - 1] + 1;
++                nX2 = (*m_aRanges.m_xPageEndX)[nCountX];
++                auto& rPageRow = (*m_aRanges.m_xPageRows)[nCountY];
++                nY1 = rPageRow.GetStartRow();
++                nY2 = rPageRow.GetEndRow();
++                PrintPage( nPageNo+nDisplayStart+nK, nX1, nY1, nX2, nY2,
++                            bDoPrint, pLocationData );
++                ++nPrinted;
++            }
++            nPageNo += nTotal;
++        }
++        else if (aTableParam.bTopDown)                      // top-bottom
+         {
+             nX1 = nStartCol;
+             for (nCountX=0; nCountX<m_aRanges.m_nPagesX; nCountX++)
+@@ -3082,6 +3131,7 @@ PrintPageRanges::PrintPageRanges()
+     : m_nPagesX(0)
+     , m_nPagesY(0)
+     , m_nTotalY(0)
++    , m_nHiddenPages(0)
+ {}
+ 
+ void PrintPageRanges::calculate(ScDocument& rDoc, PrintPageRangesInput const& rInput)
+@@ -3091,6 +3141,7 @@ void PrintPageRanges::calculate(ScDocument& rDoc, PrintPageRangesInput const& rI
+         return;
+ 
+     m_aInput = rInput;
++    m_nHiddenPages = 0;
+ 
+     rDoc.SetPageSize(m_aInput.getPrintTab(), m_aInput.m_aDocSize);
+ 
+@@ -3180,7 +3231,10 @@ void PrintPageRanges::calculate(ScDocument& rDoc, PrintPageRangesInput const& rI
+                 rPageRow.SetEndRow(nRow - 1);
+                 rPageRow.SetPagesX(m_nPagesX);
+                 if (m_aInput.m_bSkipEmpty)
++                {
+                     lcl_SetHidden(rDoc, m_aInput.getPrintTab(), rPageRow, m_aInput.getStartColumn(), *m_xPageEndX);
++                    m_nHiddenPages += m_nPagesX - rPageRow.CountVisible();
++                }
+                 ++m_nPagesY;
+             }
+ 
+@@ -3224,7 +3278,10 @@ void PrintPageRanges::calculate(ScDocument& rDoc, PrintPageRangesInput const& rI
+         rPageRow.SetEndRow(m_aInput.getEndRow());
+         rPageRow.SetPagesX(m_nPagesX);
+         if (m_aInput.m_bSkipEmpty)
++        {
+             lcl_SetHidden(rDoc, m_aInput.getPrintTab(), rPageRow, m_aInput.getStartColumn(), *m_xPageEndX);
++            m_nHiddenPages += m_nPagesX - rPageRow.CountVisible();
++        }
+         ++m_nPagesY;
+     }
+ }
