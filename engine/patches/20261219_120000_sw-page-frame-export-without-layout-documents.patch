@@ -1,0 +1,381 @@
+diff --git a/sw/source/core/doc/doclay.cxx b/sw/source/core/doc/doclay.cxx
+index 8b654dea208b..939dede8ec92 100644
+--- a/sw/source/core/doc/doclay.cxx
++++ b/sw/source/core/doc/doclay.cxx
+@@ -17,6 +17,8 @@
+  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
+  */
+ 
++#include <cstdlib>
++#include <unordered_set>
+ #include <hintids.hxx>
+ #include <sot/exchange.hxx>
+ #include <svx/svdpage.hxx>
+@@ -546,8 +548,41 @@ SwPosFlyFrames SwDoc::GetAllFlyFormats( const SwPaM* pCmpRange, bool bDrawAlso,
+ 
+     // If we don't have a layout we can't get page anchored FlyFrames.
+     // Also, page anchored FlyFrames are only returned if no range is specified.
+-    if( !getIDocumentLayoutAccess().GetCurrentViewShell() || pCmpRange )
++    // BUG-138 (WASM): a document without a layout (an HTML import keeps the headless controller) used to lose every page
++    // anchored frame, text and all, in the DOCX/RTF/DOC export. The frames the layout does not give are added below, at the
++    // first paragraph of the body, so the export writes them (kill switch: environment LO_WASM_PAGE_FRAME_EXPORT=0).
++    auto aAddPageAnchoredWithoutLayout = [this, &aRetval, bDrawAlso]()
+     {
++        const char* pSwitch = std::getenv("LO_WASM_PAGE_FRAME_EXPORT");
++        if (pSwitch && pSwitch[0] == '0')
++            return;
++        SwNodeIndex aFirst(*GetNodes().GetEndOfContent().StartOfSectionNode());
++        const SwContentNode* pFirstContent = SwNodes::GoNext(&aFirst);
++        if (!pFirstContent)
++            return;
++        // the formats already in the result, by address (the page can hold tens of thousands of frames: no list walk per frame)
++        std::unordered_set<const SwFrameFormat*> aKnown;
++        for (const SwPosFlyFrame& rKnown : aRetval)
++            aKnown.insert(&rKnown.GetFormat());
++        for (sw::SpzFrameFormat* pFly : *GetSpzFrameFormats())
++        {
++            bool bDrawFormat = bDrawAlso && RES_DRAWFRMFMT == pFly->Which();
++            if (RES_FLYFRMFMT != pFly->Which() && !bDrawFormat)
++                continue;
++            if (RndStdIds::FLY_AT_PAGE != pFly->GetAnchor().GetAnchorId())
++                continue;
++            if (aKnown.insert(pFly).second)
++                aRetval.insert(SwPosFlyFrame(*pFirstContent, pFly, aRetval.size()));
++        }
++    };
++
++    if (pCmpRange)
++    {
++        return aRetval;
++    }
++    if (!getIDocumentLayoutAccess().GetCurrentViewShell())
++    {
++        aAddPageAnchoredWithoutLayout();
+         return aRetval;
+     }
+ 
+@@ -594,6 +629,8 @@ SwPosFlyFrames SwDoc::GetAllFlyFormats( const SwPaM* pCmpRange, bool bDrawAlso,
+         pPage = static_cast<const SwPageFrame*>(pPage->GetNext());
+     }
+ 
++    aAddPageAnchoredWithoutLayout();    // BUG-138: a page not laid out (or a frame the layout has not placed)
++
+     return aRetval;
+ }
+ 
+diff --git a/sw/source/core/docnode/node.cxx b/sw/source/core/docnode/node.cxx
+index 7c8f16bc751a..f0bb2b939718 100644
+--- a/sw/source/core/docnode/node.cxx
++++ b/sw/source/core/docnode/node.cxx
+@@ -75,6 +75,61 @@
+ #endif
+ #include <names.hxx>
+ 
++#include <cstdlib>
++#include <unordered_map>
++
++// BUG-138 (WASM): during an MS Word family export (DOCX, RTF, DOC) FindPageDesc() looked for the fly format of every
++// frame content node by a linear walk over ALL fly formats, i.e. quadratic in the number of frames (10,000 absolutely
++// positioned divs: 40 s of 42 s). While an export is running a lookup table (first format per start node: the very same
++// result as the walk) is used. Kill switch: environment LO_WASM_PAGE_FRAME_EXPORT=0 (the same switch as the export fix).
++namespace
++{
++struct FlyStartNodeLookup
++{
++    const SwDoc* pDoc = nullptr;
++    size_t nSize = 0;
++    std::unordered_map<const SwNode*, const sw::SpzFrameFormat*> aMap;
++};
++FlyStartNodeLookup g_aFlyStartNodeLookup;
++
++const sw::SpzFrameFormat* lcl_FindSpzByStartNode(const SwDoc& rDoc, const SwNode* pSttNd,
++                                                 const sw::SpzFrameFormats& rFormats)
++{
++    const FlyStartNodeLookup& rL = g_aFlyStartNodeLookup;
++    if (rL.pDoc != &rDoc || rL.nSize != rFormats.size())
++        return nullptr; // not active, or the formats changed: the caller walks as before
++    auto it = rL.aMap.find(pSttNd);
++    return it == rL.aMap.end() ? nullptr : it->second;
++}
++}
++
++namespace sw
++{
++void BeginFlyStartNodeLookup(const SwDoc& rDoc)
++{
++    FlyStartNodeLookup& rL = g_aFlyStartNodeLookup;
++    rL.pDoc = nullptr;
++    rL.aMap.clear();
++    const char* pSwitch = std::getenv("LO_WASM_PAGE_FRAME_EXPORT");
++    if (pSwitch && pSwitch[0] == '0')
++        return;
++    const sw::SpzFrameFormats& rFormats = *rDoc.GetSpzFrameFormats();
++    rL.nSize = rFormats.size();
++    for (sw::SpzFrameFormat* pSpz : rFormats)
++    {
++        const SwFormatContent& rContent = pSpz->GetContent();
++        if (rContent.GetContentIdx())
++            rL.aMap.emplace(&rContent.GetContentIdx()->GetNode(), pSpz); // emplace: the first one stays, as in the walk
++    }
++    rL.pDoc = &rDoc;
++}
++void EndFlyStartNodeLookup()
++{
++    g_aFlyStartNodeLookup.pDoc = nullptr;
++    g_aFlyStartNodeLookup.aMap.clear();
++}
++}
++
+ using namespace ::com::sun::star::i18n;
+ 
+ namespace sw
+@@ -548,6 +603,8 @@ const SwPageDesc* SwNode::FindPageDesc( SwNodeOffset* pPgDescNdIdx ) const
+             const SwFrameFormat* pFormat = nullptr;
+             const sw::SpzFrameFormats& rFormats = *rDoc.GetSpzFrameFormats();
+ 
++            pFormat = lcl_FindSpzByStartNode(rDoc, pSttNd, rFormats);
++            if (!pFormat)
+             for(sw::SpzFrameFormat* pSpz: rFormats)
+             {
+                 const SwFormatContent& rContent = pSpz->GetContent();
+@@ -758,6 +815,10 @@ SwFrameFormat* SwNode::GetFlyFormat() const
+         {
+             // The hard way through the Doc is our last way out
+             const sw::SpzFrameFormats& rSpzs = *GetDoc().GetSpzFrameFormats();
++            // BUG-138 (WASM): during a Word-family export the lookup table (see above) answers in O(1)
++            const sw::SpzFrameFormat* pCached = lcl_FindSpzByStartNode(GetDoc(), pSttNd, rSpzs);
++            if (pCached && pCached->Which() == RES_FLYFRMFMT)
++                return const_cast<sw::SpzFrameFormat*>(pCached);
+             for(sw::SpzFrameFormat* pSpz: rSpzs)
+             {
+                 // Only Writer fly frames can contain Writer nodes.
+diff --git a/sw/source/filter/ww8/docxattributeoutput.cxx b/sw/source/filter/ww8/docxattributeoutput.cxx
+index a0209533e3d7..a2b50e968b15 100644
+--- a/sw/source/filter/ww8/docxattributeoutput.cxx
++++ b/sw/source/filter/ww8/docxattributeoutput.cxx
+@@ -17,6 +17,8 @@
+  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
+  */
+ 
++#include <cstdlib>
++#include <fmturl.hxx>
+ #include <memory>
+ #include "docxattributeoutput.hxx"
+ #include "docxhelper.hxx"
+@@ -483,6 +485,23 @@ void DocxAttributeOutput::CheckAndWriteFloatingTables(const SwNode& rNode)
+     if (m_rExport.SdrExporter().IsDMLAndVMLDrawingOpen())
+         return;
+ 
++    // BUG-138 (WASM): a walk over every frame format per paragraph is quadratic in the number of
++    // frames; skip it when no frame is anchored to this node (same result: the loop below
++    // only acts on frames whose anchor node equals this text node)
++    {
++        const size_t nFormats = m_rExport.m_rDoc.GetSpzFrameFormats()->size();
++        if (m_nFrameAnchorCacheSize != nFormats)
++        {
++            m_aFrameAnchorNodeCache.clear();
++            for (size_t i = 0; i < nFormats; ++i)
++                if (const SwNode* pAnchor = (*m_rExport.m_rDoc.GetSpzFrameFormats())[i]->GetAnchor().GetAnchorNode())
++                    m_aFrameAnchorNodeCache.insert(pAnchor);
++            m_nFrameAnchorCacheSize = nFormats;
++        }
++        if (!rNode.GetTextNode() || m_aFrameAnchorNodeCache.find(rNode.GetTextNode()) == m_aFrameAnchorNodeCache.end())
++            return;
++    }
++
+     // iterate though all SpzFrameFormats and check whether they are anchored to the current text node
+     for( sal_uInt16 nCnt = m_rExport.m_rDoc.GetSpzFrameFormats()->size(); nCnt; )
+     {
+@@ -542,7 +561,10 @@ sal_Int32 DocxAttributeOutput::StartParagraph(const ww8::WW8TableNodeInfo::Point
+     // So a stack is needed to keep track of each paragraph's status separately.
+     // Complication: Word can't handle nested text boxes, so those need to be collected together.
+     if ( !m_aFramesOfParagraph.size() || !m_nTextFrameLevel )
++    {
+         m_aFramesOfParagraph.push(std::vector<ww8::Frame>());
++        m_pFrameNameCacheOwner = nullptr;
++    }
+ 
+     if ( m_nColBreakStatus == COLBRK_POSTPONE )
+         m_nColBreakStatus = COLBRK_WRITE;
+@@ -1228,7 +1250,10 @@ void DocxAttributeOutput::EndParagraph( const ww8::WW8TableNodeInfoInner::Pointe
+         m_oPostponedCustomShape.reset();
+ 
+         if ( m_aFramesOfParagraph.size() )
++        {
+             m_aFramesOfParagraph.top().clear();
++            m_pFrameNameCacheOwner = nullptr;
++        }
+ 
+         if (!pTextNodeInfoInner)
+         {
+@@ -1239,7 +1264,10 @@ void DocxAttributeOutput::EndParagraph( const ww8::WW8TableNodeInfoInner::Pointe
+ 
+     --m_nTextFrameLevel;
+     if ( m_aFramesOfParagraph.size() && !m_nTextFrameLevel )
++    {
+         m_aFramesOfParagraph.pop();
++        m_pFrameNameCacheOwner = nullptr;
++    }
+ 
+     /* If m_nHyperLinkCount > 0 that means hyperlink tag is not yet closed.
+      * This is due to nested hyperlink tags. So close it before end of paragraph.
+@@ -5531,8 +5559,16 @@ void DocxAttributeOutput::FlyFrameGraphic( const SwGrfNode* pGrfNode, const Size
+ 
+     OUString sURL, sRelId;
+     if (xShapePropSet)
+-    {
+         xShapePropSet->getPropertyValue(u"HyperLinkURL"_ustr) >>= sURL;
++    else
++    {
++        // BUG-138 (WASM): an export without a layout has no drawing object, so the picture's own link was dropped
++        // (kill switch: environment LO_WASM_PAGE_FRAME_EXPORT=0).
++        const char* pSwitch = std::getenv("LO_WASM_PAGE_FRAME_EXPORT");
++        if (!pSwitch || pSwitch[0] != '0')
++            sURL = pFrameFormat->GetURL().GetURL();
++    }
++    {
+         if(!sURL.isEmpty())
+         {
+             if (sURL.startsWith("#") && sURL.indexOf(' ') != -1 && !sURL.endsWith("|outline") && !sURL.endsWith("|table") &&
+@@ -5548,7 +5584,8 @@ void DocxAttributeOutput::FlyFrameGraphic( const SwGrfNode* pGrfNode, const Size
+                 FSNS( XML_xmlns, XML_a ), "http://schemas.openxmlformats.org/drawingml/2006/main",
+                 FSNS( XML_r, XML_id ), sRelId);
+         }
+-        AddExtLst(m_pSerializer, GetExport(), xShapePropSet);
++        if (xShapePropSet)
++            AddExtLst(m_pSerializer, GetExport(), xShapePropSet);
+     }
+ 
+     m_pSerializer->endElementNS( XML_wp, XML_docPr );
+@@ -6553,18 +6590,17 @@ void DocxAttributeOutput::WriteFlyFrame(const ww8::Frame& rFrame)
+                 const UIName& rName = rFrame.GetFrameFormat().GetName();
+                 if (m_aFramesOfParagraph.size() && !rName.isEmpty())
+                 {
+-                    const unsigned nSize = m_aFramesOfParagraph.top().size();
+-                    for (unsigned nIndex = 0; nIndex < nSize; ++nIndex)
++                    const std::vector<ww8::Frame>& rTop = m_aFramesOfParagraph.top();
++                    const size_t nSize = rTop.size();
++                    if (m_pFrameNameCacheOwner != &rTop || m_nFrameNameCacheCount > nSize)
+                     {
+-                        const UIName& rNameExisting
+-                            = m_aFramesOfParagraph.top()[nIndex].GetFrameFormat().GetName();
+-
+-                        if (rName == rNameExisting)
+-                        {
+-                            bDuplicate = true;
+-                            break;
+-                        }
++                        m_aFrameNameCache.clear();
++                        m_nFrameNameCacheCount = 0;
++                        m_pFrameNameCacheOwner = &rTop;
+                     }
++                    for (; m_nFrameNameCacheCount < nSize; ++m_nFrameNameCacheCount)
++                        m_aFrameNameCache.insert(rTop[m_nFrameNameCacheCount].GetFrameFormat().GetName());
++                    bDuplicate = m_aFrameNameCache.find(rName) != m_aFrameNameCache.end();
+                 }
+ 
+                 if( !bDuplicate )
+diff --git a/sw/source/filter/ww8/docxattributeoutput.hxx b/sw/source/filter/ww8/docxattributeoutput.hxx
+index e0a31497b02c..2659b2a7c1af 100644
+--- a/sw/source/filter/ww8/docxattributeoutput.hxx
++++ b/sw/source/filter/ww8/docxattributeoutput.hxx
+@@ -39,6 +39,8 @@
+ #include <fldbas.hxx>
+ 
+ #include <vector>
++#include <unordered_set>
++#include <names.hxx>
+ #include <optional>
+ #include <o3tl/sorted_vector.hxx>
+ #include <oox/export/vmlexport.hxx>
+@@ -970,6 +972,14 @@ private:
+     bool m_bPageBreakAfter = false;
+ 
+     std::stack< std::vector<ww8::Frame> > m_aFramesOfParagraph;
++    // BUG-138 (WASM): names of the frames already collected in the top paragraph vector, so the
++    // duplicate check is O(1) per frame instead of a walk over all of them (10,000 frames in one paragraph)
++    const std::vector<ww8::Frame>* m_pFrameNameCacheOwner = nullptr;
++    size_t m_nFrameNameCacheCount = 0;
++    std::unordered_set<UIName> m_aFrameNameCache;
++    // BUG-138 (WASM): anchor nodes of all frame formats, for CheckAndWriteFloatingTables (called per paragraph)
++    std::unordered_set<const SwNode*> m_aFrameAnchorNodeCache;
++    size_t m_nFrameAnchorCacheSize = static_cast<size_t>(-1);
+     o3tl::sorted_vector<const SwFrameFormat*> m_aFloatingTablesOfParagraph;
+     sal_Int32 m_nTextFrameLevel;
+ 
+diff --git a/sw/source/filter/ww8/rtfattributeoutput.cxx b/sw/source/filter/ww8/rtfattributeoutput.cxx
+index 7faf9ca16796..2b0c5839c717 100644
+--- a/sw/source/filter/ww8/rtfattributeoutput.cxx
++++ b/sw/source/filter/ww8/rtfattributeoutput.cxx
+@@ -18,6 +18,8 @@
+  */
+ 
+ #include "rtfattributeoutput.hxx"
++#include <cstdlib>
++#include <fmturl.hxx>
+ #include <memory>
+ #include <cstring>
+ #include "rtfsdrexport.hxx"
+@@ -4942,6 +4944,22 @@ void RtfAttributeOutput::FlyFrameGraphic(const SwFlyFrameFormat* pFlyFrameFormat
+     }
+ 
+     const SwAttrSet* pAttrSet = pGrfNode->GetpSwAttrSet();
++    // BUG-138 (WASM): a picture that is a link (a frame's URL) was written without it. Wrap the picture in a HYPERLINK field
++    // (kill switch: environment LO_WASM_PAGE_FRAME_EXPORT=0).
++    OUString aPictureLink;
++    {
++        const char* pSwitch = std::getenv("LO_WASM_PAGE_FRAME_EXPORT");
++        if (!pSwitch || pSwitch[0] != '0')
++            aPictureLink = pFlyFrameFormat->GetURL().GetURL();
++    }
++    if (!aPictureLink.isEmpty())
++    {
++        m_rExport.Strm().WriteOString("{" OOO_STRING_SVTOOLS_RTF_FIELD "{" OOO_STRING_SVTOOLS_RTF_IGNORE
++                                      OOO_STRING_SVTOOLS_RTF_FLDINST " HYPERLINK \"");
++        m_rExport.Strm().WriteOString(msfilter::rtfutil::OutString(aPictureLink.replaceAll("\\", "\\\\"),
++                                                                   m_rExport.GetCurrentEncoding()));
++        m_rExport.Strm().WriteOString("\"}{" OOO_STRING_SVTOOLS_RTF_FLDRSLT " ");
++    }
+     if (pFrame && !pFrame->IsInline())
+     {
+         m_rExport.Strm().WriteOString(
+@@ -5039,6 +5057,9 @@ void RtfAttributeOutput::FlyFrameGraphic(const SwFlyFrameFormat* pFlyFrameFormat
+     if (pFrame && !pFrame->IsInline())
+         m_rExport.Strm().WriteOString("}}}}"); // Close SV, SP, SHPINST and SHP.
+ 
++    if (!aPictureLink.isEmpty())
++        m_rExport.Strm().WriteOString("}}"); // Close FLDRSLT and FIELD.
++
+     m_rExport.Strm().WriteOString(SAL_NEWLINE_STRING);
+ }
+ 
+diff --git a/sw/source/filter/ww8/wrtww8.cxx b/sw/source/filter/ww8/wrtww8.cxx
+index 7c4bb66fa760..6cd7e87d97ed 100644
+--- a/sw/source/filter/ww8/wrtww8.cxx
++++ b/sw/source/filter/ww8/wrtww8.cxx
+@@ -3419,8 +3419,25 @@ namespace
+     }
+ }
+ 
++namespace sw
++{
++void BeginFlyStartNodeLookup(const SwDoc& rDoc);
++void EndFlyStartNodeLookup();
++}
++
++namespace
++{
++// BUG-138 (WASM): see sw/source/core/docnode/node.cxx (the lookup table of fly formats by start node)
++struct FlyStartNodeLookupScope
++{
++    explicit FlyStartNodeLookupScope(const SwDoc& rDoc) { sw::BeginFlyStartNodeLookup(rDoc); }
++    ~FlyStartNodeLookupScope() { sw::EndFlyStartNodeLookup(); }
++};
++}
++
+ ErrCode MSWordExportBase::ExportDocument( bool bWriteAll )
+ {
++    FlyStartNodeLookupScope aFlyStartNodeLookupScope(m_rDoc);
+     m_nCharFormatStart = DEFAULT_STYLES_COUNT;
+     m_nFormatCollStart = m_nCharFormatStart + m_rDoc.GetCharFormats()->size() - 1;
+ 
