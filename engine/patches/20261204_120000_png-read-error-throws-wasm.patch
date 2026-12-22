@@ -1,0 +1,169 @@
+diff --git a/vcl/source/filter/png/PngImageReader.cxx b/vcl/source/filter/png/PngImageReader.cxx
+index eff637cdddf1..e396e3c9bbc9 100644
+--- a/vcl/source/filter/png/PngImageReader.cxx
++++ b/vcl/source/filter/png/PngImageReader.cxx
+@@ -18,6 +18,9 @@
+ #include <comphelper/configuration.hxx>
+ #include <comphelper/scopeguard.hxx>
+ #include <osl/endian.h>
++#include <algorithm>
++#include <cmath>
++#include <cstdio>
+ #include <vcl/BitmapWriteAccess.hxx>
+ 
+ #include <svdata.hxx>
+@@ -328,10 +331,109 @@ bool fcTLbeforeIDAT(SvStream& rStream)
+ #pragma GCC diagnostic push
+ #pragma GCC diagnostic ignored "-Wclobbered"
+ #endif
++#ifdef __EMSCRIPTEN__
++// WASM: libpng reports a damaged file through png_error(), which longjmp()s to the
++// setjmp() in readerImpl(). In this engine that jump is not caught (the rethrown
++// __c_longjmp reaches JavaScript as "[object WebAssembly.Exception]" and the whole
++// conversion fails, BUG-102). The error handler throws a C++ exception instead; reader()
++// catches it and, instead of failing the document, hands back a placeholder picture
++// (placeholderBitmap) and records the damaged picture for the worker's notice.
++struct PngReadError
++{
++};
++
++[[noreturn]] void pngErrorThrows(png_structp, png_const_charp) { throw PngReadError(); }
++
++// The picture's size as its IHDR chunk says (the bytes after the signature and the chunk
++// header), read WITHOUT libpng and without checking the chunk's CRC: a damaged IHDR still
++// tells the size in most files. Anything implausible gives 96 x 96.
++Size damagedPngSize(SvStream& rStream, sal_uInt64 nStart)
++{
++    Size aSize(96, 96);
++    const SvStreamEndian eOld = rStream.GetEndian();
++    rStream.SetEndian(SvStreamEndian::BIG);
++    rStream.Seek(nStart + 16);
++    sal_uInt32 nWidth = 0, nHeight = 0;
++    rStream.ReadUInt32(nWidth);
++    rStream.ReadUInt32(nHeight);
++    if (rStream.good() && nWidth >= 1 && nHeight >= 1 && nWidth <= 100000 && nHeight <= 100000)
++        aSize = Size(nWidth, nHeight);
++    rStream.SetEndian(eOld);
++    return aSize;
++}
++
++// One line per damaged picture (its size and a checksum of its first bytes, so a picture the
++// engine decodes twice counts once) in /tmp/lo_damaged_pictures, which the worker reads after
++// the conversion. A write that fails is not an error: the placeholder is already in the output.
++void recordDamagedPng(SvStream& rStream, sal_uInt64 nStart)
++{
++    rStream.Seek(nStart);
++    sal_uInt8 aHead[4096];
++    const std::size_t nRead = rStream.ReadBytes(aHead, sizeof(aHead));
++    const sal_uInt32 nCrc = rtl_crc32(0, aHead, nRead);
++    rStream.Seek(nStart);
++    const sal_uInt64 nSize = rStream.remainingSize();
++    if (FILE* pFile = std::fopen("/tmp/lo_damaged_pictures", "a"))
++    {
++        std::fprintf(pFile, "%llu:%08x\n", static_cast<unsigned long long>(nSize), nCrc);
++        std::fclose(pFile);
++    }
++}
++
++// A grey box with a thin dark frame and a red cross, the size of the damaged picture
++// (at most 1024 pixels a side; the on-page size is kept through the preferred size).
++BitmapEx placeholderBitmap(const Size& rPictureSize)
++{
++    const tools::Long nMax = 1024;
++    tools::Long nWidth = rPictureSize.Width(), nHeight = rPictureSize.Height();
++    if (nWidth > nMax || nHeight > nMax)
++    {
++        const double fScale = static_cast<double>(nMax) / std::max(nWidth, nHeight);
++        nWidth = std::max<tools::Long>(1, static_cast<tools::Long>(nWidth * fScale));
++        nHeight = std::max<tools::Long>(1, static_cast<tools::Long>(nHeight * fScale));
++    }
++    Bitmap aBitmap(Size(nWidth, nHeight), vcl::PixelFormat::N24_BPP);
++    {
++        BitmapScopedWriteAccess pAccess(aBitmap);
++        if (pAccess)
++        {
++            const BitmapColor aFill(0xEE, 0xEE, 0xEE);
++            const BitmapColor aFrame(0x80, 0x80, 0x80);
++            const BitmapColor aCross(0xCC, 0x00, 0x00);
++            const double fHalfWidth = std::max(1.0, std::min(nWidth, nHeight) / 64.0);
++            for (tools::Long y = 0; y < nHeight; ++y)
++            {
++                for (tools::Long x = 0; x < nWidth; ++x)
++                {
++                    // distance (in pixels, across the line) from the two diagonals
++                    const double fX = (x + 0.5) / nWidth;
++                    const double fY = (y + 0.5) / nHeight;
++                    const double fScale = std::sqrt(double(nWidth) * nWidth + double(nHeight) * nHeight);
++                    const double fD1 = std::abs(fX - fY) * nWidth * nHeight / fScale;
++                    const double fD2 = std::abs(fX + fY - 1.0) * nWidth * nHeight / fScale;
++                    const bool bCross = fD1 <= fHalfWidth || fD2 <= fHalfWidth;
++                    const bool bFrame = x == 0 || y == 0 || x == nWidth - 1 || y == nHeight - 1;
++                    pAccess->SetPixel(y, x, bFrame ? aFrame : (bCross ? aCross : aFill));
++                }
++            }
++        }
++    }
++    BitmapEx aResult(aBitmap);
++    // the size on the page: the picture's own pixel size at 96 dpi
++    aResult.SetPrefMapMode(MapMode(MapUnit::Map100thMM));
++    aResult.SetPrefSize(Size(rPictureSize.Width() * 2540 / 96, rPictureSize.Height() * 2540 / 96));
++    return aResult;
++}
++#endif
++
+ bool reader(SvStream& rStream, ImportOutput& rImportOutput,
+             GraphicFilterImportFlags nImportFlags = GraphicFilterImportFlags::NONE,
+             BitmapScopedWriteAccess* pAccess = nullptr,
+-            BitmapScopedWriteAccess* pAlphaAccess = nullptr)
++            BitmapScopedWriteAccess* pAlphaAccess = nullptr);
++
++bool readerImpl(SvStream& rStream, ImportOutput& rImportOutput,
++                GraphicFilterImportFlags nImportFlags, BitmapScopedWriteAccess* pAccess,
++                BitmapScopedWriteAccess* pAlphaAccess)
+ {
+     if (!isPng(rStream))
+         return false;
+@@ -339,6 +441,9 @@ bool reader(SvStream& rStream, ImportOutput& rImportOutput,
+     png_structp pPng = png_create_read_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
+     if (!pPng)
+         return false;
++#ifdef __EMSCRIPTEN__
++    png_set_error_fn(pPng, nullptr, pngErrorThrows, nullptr);
++#endif
+ 
+     APNGInfo aAPNGInfo;
+     png_set_read_user_chunk_fn(pPng, &aAPNGInfo, &handle_unknown_chunk);
+@@ -803,6 +908,33 @@ bool reader(SvStream& rStream, ImportOutput& rImportOutput,
+     return true;
+ }
+ 
++bool reader(SvStream& rStream, ImportOutput& rImportOutput, GraphicFilterImportFlags nImportFlags,
++            BitmapScopedWriteAccess* pAccess, BitmapScopedWriteAccess* pAlphaAccess)
++{
++#ifdef __EMSCRIPTEN__
++    const sal_uInt64 nStart = rStream.Tell();
++    try
++    {
++        return readerImpl(rStream, rImportOutput, nImportFlags, pAccess, pAlphaAccess);
++    }
++    catch (const PngReadError&)
++    {
++        // a caller that wants the pixels written into its own bitmap gets the plain failure
++        if (pAccess || pAlphaAccess
++            || (nImportFlags
++                & (GraphicFilterImportFlags::OnlyCreateBitmap
++                   | GraphicFilterImportFlags::UseExistingBitmap)))
++            return false;
++        const Size aSize = damagedPngSize(rStream, nStart);
++        recordDamagedPng(rStream, nStart);
++        rImportOutput.moBitmap = placeholderBitmap(aSize);
++        return true;
++    }
++#else
++    return readerImpl(rStream, rImportOutput, nImportFlags, pAccess, pAlphaAccess);
++#endif
++}
++
+ BinaryDataContainer getMsGifChunk(SvStream& rStream)
+ {
+     if (!isPng(rStream))
