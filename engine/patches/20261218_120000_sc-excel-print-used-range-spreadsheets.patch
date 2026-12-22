@@ -1,0 +1,366 @@
+diff --git a/sc/inc/excelrowpitch.hxx b/sc/inc/excelrowpitch.hxx
+index 9e069ea8818b..e21545725165 100644
+--- a/sc/inc/excelrowpitch.hxx
++++ b/sc/inc/excelrowpitch.hxx
+@@ -59,6 +59,23 @@ SC_DLLPUBLIC void ForgetSheet(const ScDocument& rDoc, SCTAB nTab);
+ // environment variable LO_WASM_EXCEL_PRINT_ROWS is not "1" or the font or size is not covered (the caller then keeps the width it measured on the substitute font).
+ SC_DLLPUBLIC double GetExcelColumnDigitTwips(const OUString& rFontName, double fHeightPt);
+ 
++// Which pages Excel PRINTS (BUG-92, measured on the Office reference, oracle-v4): every page of the used range, including a page that shows nothing
++// (a gap between two far cells, a print area with no ink), and a used range that reaches cells with a fill or a border, however far below the last
++// text (LibreOffice stops at the first run of SC_VISATTR_STOP equal formatted rows, and skips an empty page without a border). A page beyond the used range
++// stays skipped (measured: printing those too turns 31 of 148 corpus workbooks' page counts wrong).
++// 1 = Excel's rule; 0 = LibreOffice's own. The mode comes from the environment variable LO_WASM_EXCEL_USED_RANGE (the bridge sets it for a PDF target);
++// it is 0 when the document did not come from an Excel filter.
++SC_DLLPUBLIC sal_Int32 GetExcelUsedRangeMode(ScDocument& rDoc);
++
++// BUG-92: a page the engine finds empty (no text, border or drawing) is still PRINTED when it lies inside the sheet's used range
++// (the cells with content, a fill or a border, a formatted run that ends inside the sheet) or when the sheet has an explicit print range.
++// A page beyond that range stays skipped, as before. nStartCol/nStartRow = the page's first column/row.
++// BUG-92: does the page (columns nStartCol..nEndCol, rows nStartRow..nEndRow) show text, a border, a drawing or a fill?
++SC_DLLPUBLIC bool ExcelPageHasContent(ScDocument& rDoc, SCTAB nTab, SCCOL nStartCol, SCROW nStartRow, SCCOL nEndCol, SCROW nEndRow);
++SC_DLLPUBLIC bool ExcelPrintsEmptyPage(ScDocument& rDoc, SCTAB nTab, SCCOL nStartCol, SCROW nStartRow, bool bExplicitPrintArea);
++// forget the used range worked out for ExcelPrintsEmptyPage (the page ranges are calculated again)
++SC_DLLPUBLIC void ForgetUsedBox();
++
+ // The width, in twips, that Excel PRINTS for a column with no <col> element (the sheet's default width) for baseColWidth fBaseCols characters (8 unless the sheet says otherwise).
+ // Excel takes the digit width as a whole number of 96-dpi pixels m (hinted: a table by font and size), the default column is ceil((base x m + 7) / 8) x 8 pixels, and it prints at
+ // px x k / m units of 1/600 inch (k = the units per character of GetExcelColumnDigitTwips). Measured on the Office reference: 150 workbooks, 10 fonts x 5 sizes x 3 variants. Returns 0
+diff --git a/sc/source/core/data/attarray.cxx b/sc/source/core/data/attarray.cxx
+index 044ef2102916..0671382450b8 100644
+--- a/sc/source/core/data/attarray.cxx
++++ b/sc/source/core/data/attarray.cxx
+@@ -43,6 +43,7 @@
+ #include <cellvalue.hxx>
+ #include <editutil.hxx>
+ #include <mtvelements.hxx>
++#include <excelrowpitch.hxx>
+ #include <memory>
+ 
+ using ::editeng::SvxBorderLine;
+@@ -1967,7 +1968,9 @@ bool ScAttrArray::GetLastVisibleAttr( SCROW& rLastRow, SCROW nLastData, bool bSk
+             if ( nAttrStartRow <= nLastData )
+                 nAttrStartRow = nLastData + 1;
+             SCROW nAttrSize = mvData[nEndPos].nEndRow + 1 - nAttrStartRow;
+-            if ( nAttrSize >= SC_VISATTR_STOP )
++            if ( nAttrSize >= SC_VISATTR_STOP
++                 // BUG-92: Excel counts a formatted run of any length that ends inside the sheet (only a whole column's format runs to the last row)
++                 && !( mvData[nEndPos].nEndRow < rDocument.MaxRow() && sc::excelpitch::GetExcelUsedRangeMode(rDocument) >= 1 ) )
+                 break;  // while, ignore this range and below
+             else if ( mvData[nEndPos].getScPatternAttr()->IsVisible() )
+             {
+diff --git a/sc/source/core/data/excelrowpitch.cxx b/sc/source/core/data/excelrowpitch.cxx
+index fcf9ad970077..7ef8ed4b71e2 100644
+--- a/sc/source/core/data/excelrowpitch.cxx
++++ b/sc/source/core/data/excelrowpitch.cxx
+@@ -372,6 +372,141 @@ void ForgetSheet(const ScDocument& rDoc, SCTAB nTab)
+     infos().erase({ &rDoc, nTab });
+ }
+ 
++namespace
++{
++bool isOoxmlDocument(ScDocument& rDoc);
++}
++
++// BUG-92: the rule is for an Excel 2007+ workbook (xlsx, xlsm ...) only. A binary .xls keeps the engine's own page rule: the
++// rule did not match Office there on enough workbooks (measured, see bugs/bug92_excel_used_range_pages.md).
++sal_Int32 GetExcelUsedRangeMode(ScDocument& rDoc)
++{
++    const char* pEnv = std::getenv("LO_WASM_EXCEL_USED_RANGE");
++    if (!pEnv || pEnv[0] != '1' || !isExcelDocument(rDoc) || !isOoxmlDocument(rDoc))
++        return 0;
++    return 1;
++}
++
++namespace
++{
++struct UsedBox
++{
++    const ScDocument* pDoc = nullptr;
++    SCTAB nTab = -1;
++    SCCOL nLastCol = -1;
++    SCROW nLastRow = -1;
++    // the work one page calculation may spend on the rule (reset with ForgetUsedBox at the start of each calculation): a sheet whose used
++    // range is huge (a far cell at XFD1048576) must not print millions of empty pages or scan the same cells for every trailing page
++    sal_Int64 nEmptyPagesLeft = 1000;
++    sal_Int64 nTrimCellsLeft = 20000000;
++};
++UsedBox& usedBox()
++{
++    static UsedBox aBox;
++    return aBox;
++}
++
++bool isOoxmlDocument(ScDocument& rDoc)
++{
++    ScDocShell* pShell = rDoc.GetDocumentShell();
++    SfxMedium* pMedium = pShell ? pShell->GetMedium() : nullptr;
++    std::shared_ptr<const SfxFilter> xFilter = pMedium ? pMedium->GetFilter() : nullptr;
++    return xFilter && (xFilter->GetFilterName().indexOf("2007") >= 0 || xFilter->GetFilterName().indexOf("Open XML") >= 0);
++}
++
++// The used range as Excel prints it: the cells with content, plus the cells that show a fill or a border. A format that runs to the last
++// row (a column's format) is not shown; a format that runs across the whole row counts for its rows in a .xls and not at all in an .xlsx.
++void computeUsedBox(ScDocument& rDoc, SCTAB nTab, UsedBox& rBox)
++{
++    rBox.pDoc = &rDoc;
++    rBox.nTab = nTab;
++    rBox.nLastCol = -1;
++    rBox.nLastRow = -1;
++    SCCOL nDataCol = 0;
++    SCROW nDataRow = 0;
++    const bool bData = rDoc.GetCellArea(nTab, nDataCol, nDataRow);
++    if (bData)
++    {
++        rBox.nLastCol = nDataCol;
++        rBox.nLastRow = nDataRow;
++    }
++    SCCOL nEndCol = 0;
++    SCROW nEndRow = 0;
++    if (!rDoc.GetPrintArea(nTab, nEndCol, nEndRow, false))
++        return;
++    const bool bOoxml = isOoxmlDocument(rDoc);
++    const SCCOL nMaxCol = rDoc.MaxCol();
++    const SCROW nMaxRow = rDoc.MaxRow();
++    sal_Int64 nBudget = 4000000; // cells looked at; past it the used range stays as far as it got
++    for (SCCOL nCol = 0; nCol <= nEndCol && nBudget > 0; ++nCol)
++    {
++        const ScPatternAttr* pLastRowPat = rDoc.GetPattern(nCol, nMaxRow, nTab);
++        const SCROW nFrom = (bData && nCol <= nDataCol) ? nDataRow + 1 : 0;
++        for (SCROW nRow = nFrom; nRow <= nEndRow && nBudget > 0; ++nRow, --nBudget)
++        {
++            const ScPatternAttr* pPat = rDoc.GetPattern(nCol, nRow, nTab);
++            if (!pPat || !pPat->IsVisible() || pPat == pLastRowPat)
++                continue;
++            if (pPat == rDoc.GetPattern(nMaxCol, nRow, nTab))
++            {
++                if (!bOoxml)
++                    rBox.nLastRow = std::max(rBox.nLastRow, nRow);
++                continue;
++            }
++            rBox.nLastCol = std::max(rBox.nLastCol, nCol);
++            rBox.nLastRow = std::max(rBox.nLastRow, nRow);
++        }
++    }
++}
++}
++
++bool ExcelPageHasContent(ScDocument& rDoc, SCTAB nTab, SCCOL nStartCol, SCROW nStartRow, SCCOL nEndCol, SCROW nEndRow)
++{
++    if (!rDoc.IsPrintEmpty(nStartCol, nStartRow, nEndCol, nEndRow, nTab))
++        return true;
++    // a fill: a visible cell format that is not a column's format (runs to the last row) and, in an .xlsx, not a row's format
++    const SCCOL nMaxCol = rDoc.MaxCol();
++    const SCROW nMaxRow = rDoc.MaxRow();
++    sal_Int64& nBudget = usedBox().nTrimCellsLeft; // shared by all the trailing pages of one calculation
++    for (SCCOL nCol = nStartCol; nCol <= nEndCol; ++nCol)
++    {
++        const ScPatternAttr* pLastRowPat = rDoc.GetPattern(nCol, nMaxRow, nTab);
++        for (SCROW nRow = nStartRow; nRow <= nEndRow; ++nRow, --nBudget)
++        {
++            if (nBudget <= 0)
++                return true; // too much to look at: keep the page
++            const ScPatternAttr* pPat = rDoc.GetPattern(nCol, nRow, nTab);
++            if (!pPat || !pPat->IsVisible() || pPat == pLastRowPat || pPat == rDoc.GetPattern(nMaxCol, nRow, nTab))
++                continue;
++            return true;
++        }
++    }
++    return false;
++}
++
++bool ExcelPrintsEmptyPage(ScDocument& rDoc, SCTAB nTab, SCCOL nStartCol, SCROW nStartRow, bool bExplicitPrintArea)
++{
++    if (GetExcelUsedRangeMode(rDoc) < 1)
++        return false;
++    UsedBox& rBox = usedBox();
++    if (rBox.nEmptyPagesLeft <= 0)
++        return false; // more empty pages than any sheet needs: the rest follow the engine's own rule (empty pages skipped)
++    if (!bExplicitPrintArea)
++    {
++        if (rBox.pDoc != &rDoc || rBox.nTab != nTab)
++            computeUsedBox(rDoc, nTab, rBox);
++        if (nStartRow > rBox.nLastRow || nStartCol > rBox.nLastCol)
++            return false;
++    }
++    --rBox.nEmptyPagesLeft;
++    return true;
++}
++
++void ForgetUsedBox()
++{
++    usedBox() = UsedBox();
++}
++
+ void ApplyPrintRowHeights(ScDocument& rDoc)
+ {
+     const char* pEnv = std::getenv("LO_WASM_EXCEL_PRINT_ROWS");
+diff --git a/sc/source/ui/inc/printfun.hxx b/sc/source/ui/inc/printfun.hxx
+index 2ae81b7130b6..4a0732eab6c2 100644
+--- a/sc/source/ui/inc/printfun.hxx
++++ b/sc/source/ui/inc/printfun.hxx
+@@ -102,17 +102,19 @@ struct PrintPageRangesInput
+     bool m_bPrintArea;
+     ScRange m_aRange;
+     Size  m_aDocSize;
++    bool m_bTopDown = true; // the page order (BUG-92: which pages come last)
+ 
+     PrintPageRangesInput()
+         : m_bSkipEmpty(false)
+         , m_bPrintArea(false)
+     {}
+ 
+-    PrintPageRangesInput(bool bSkipEmpty, bool bPrintArea, ScRange const& rRange, Size const& rDocSize)
++    PrintPageRangesInput(bool bSkipEmpty, bool bPrintArea, ScRange const& rRange, Size const& rDocSize, bool bTopDown = true)
+         : m_bSkipEmpty(bSkipEmpty)
+         , m_bPrintArea(bPrintArea)
+         , m_aRange(rRange)
+         , m_aDocSize(rDocSize)
++        , m_bTopDown(bTopDown)
+     {}
+ 
+     bool operator==(PrintPageRangesInput const& rInput) const
+@@ -121,7 +123,8 @@ struct PrintPageRangesInput
+             m_bSkipEmpty == rInput.m_bSkipEmpty &&
+             m_bPrintArea == rInput.m_bPrintArea &&
+             m_aRange == rInput.m_aRange &&
+-            m_aDocSize   == rInput.m_aDocSize;
++            m_aDocSize   == rInput.m_aDocSize &&
++            m_bTopDown == rInput.m_bTopDown;
+     }
+ 
+     PrintPageRangesInput& operator=(PrintPageRangesInput const& rInput)
+@@ -130,6 +133,7 @@ struct PrintPageRangesInput
+         m_bPrintArea = rInput.m_bPrintArea;
+         m_aRange = rInput.m_aRange;
+         m_aDocSize = rInput.m_aDocSize;
++        m_bTopDown = rInput.m_bTopDown;
+ 
+         return *this;
+     }
+diff --git a/sc/source/ui/view/printfun.cxx b/sc/source/ui/view/printfun.cxx
+index c34c8456a2aa..034409330bb4 100644
+--- a/sc/source/ui/view/printfun.cxx
++++ b/sc/source/ui/view/printfun.cxx
+@@ -21,6 +21,7 @@
+ #include <editeng/eeitem.hxx>
+ 
+ #include <printfun.hxx>
++#include <excelrowpitch.hxx>
+ 
+ #include <editeng/adjustitem.hxx>
+ #include <editeng/borderline.hxx>
+@@ -3086,8 +3087,8 @@ void ScPrintFunc::ResetBreaks( SCTAB nTab )         // Set Breaks correctly for
+     rDoc.UpdatePageBreaks( nTab );
+ }
+ 
+-static void lcl_SetHidden( const ScDocument& rDoc, SCTAB nPrintTab, ScPageRowEntry& rPageRowEntry,
+-                    SCCOL nStartCol, const std::vector< SCCOL >& rPageEndX )
++static void lcl_SetHidden( ScDocument& rDoc, SCTAB nPrintTab, ScPageRowEntry& rPageRowEntry,
++                    SCCOL nStartCol, const std::vector< SCCOL >& rPageEndX, bool bExplicitPrintArea )
+ {
+     size_t nPagesX   = rPageRowEntry.GetPagesX();
+     SCROW nStartRow = rPageRowEntry.GetStartRow();
+@@ -3102,7 +3103,9 @@ static void lcl_SetHidden( const ScDocument& rDoc, SCTAB nPrintTab, ScPageRowEnt
+         OSL_ENSURE(i < rPageEndX.size(), "vector access error for aPageEndX");
+         SCCOL nEndCol = rPageEndX[i];
+         if ( rDoc.IsPrintEmpty( nStartCol, nStartRow, nEndCol, nEndRow, nPrintTab,
+-                                    bLeftIsEmpty, &aTempRange, &aTempRect ) )
++                                    bLeftIsEmpty, &aTempRange, &aTempRect )
++             // BUG-92: an empty page inside Excel's used range is printed
++             && !sc::excelpitch::ExcelPrintsEmptyPage(rDoc, nPrintTab, nStartCol, nStartRow, bExplicitPrintArea) )
+         {
+             rPageRowEntry.SetHidden(i);
+             bLeftIsEmpty = true;
+@@ -3120,7 +3123,7 @@ void ScPrintFunc::CalcPages()               // calculates aPageRect and pages fr
+ 
+     sc::PrintPageRangesInput aInput(aTableParam.bSkipEmpty, aAreaParam.bPrintArea,
+                                     ScRange(nStartCol, nStartRow, nPrintTab, nEndCol, nEndRow, nPrintTab),
+-                                    GetDocPageSize());
++                                    GetDocPageSize(), aTableParam.bTopDown);
+     m_aRanges.calculate(rDoc, aInput);
+ }
+ 
+@@ -3140,6 +3143,7 @@ void PrintPageRanges::calculate(ScDocument& rDoc, PrintPageRangesInput const& rI
+     if (m_aInput == rInput)
+         return;
+ 
++    sc::excelpitch::ForgetUsedBox();
+     m_aInput = rInput;
+     m_nHiddenPages = 0;
+ 
+@@ -3224,7 +3228,8 @@ void PrintPageRanges::calculate(ScDocument& rDoc, PrintPageRangesInput const& rI
+             (*m_xPageEndY)[m_nTotalY] = nRow - 1;
+             ++m_nTotalY;
+ 
+-            if (!m_aInput.m_bSkipEmpty || !rDoc.IsPrintEmpty(m_aInput.getStartColumn(), nPageStartRow, m_aInput.getEndColumn(), nRow-1, m_aInput.getPrintTab()))
++            if (!m_aInput.m_bSkipEmpty || !rDoc.IsPrintEmpty(m_aInput.getStartColumn(), nPageStartRow, m_aInput.getEndColumn(), nRow-1, m_aInput.getPrintTab())
++                || sc::excelpitch::ExcelPrintsEmptyPage(rDoc, m_aInput.getPrintTab(), m_aInput.getStartColumn(), nPageStartRow, m_aInput.m_bPrintArea))
+             {
+                 auto& rPageRow = (*m_xPageRows)[m_nPagesY];
+                 rPageRow.SetStartRow(nPageStartRow);
+@@ -3232,7 +3237,7 @@ void PrintPageRanges::calculate(ScDocument& rDoc, PrintPageRangesInput const& rI
+                 rPageRow.SetPagesX(m_nPagesX);
+                 if (m_aInput.m_bSkipEmpty)
+                 {
+-                    lcl_SetHidden(rDoc, m_aInput.getPrintTab(), rPageRow, m_aInput.getStartColumn(), *m_xPageEndX);
++                    lcl_SetHidden(rDoc, m_aInput.getPrintTab(), rPageRow, m_aInput.getStartColumn(), *m_xPageEndX, m_aInput.m_bPrintArea);
+                     m_nHiddenPages += m_nPagesX - rPageRow.CountVisible();
+                 }
+                 ++m_nPagesY;
+@@ -3271,7 +3276,8 @@ void PrintPageRanges::calculate(ScDocument& rDoc, PrintPageRangesInput const& rI
+     (*m_xPageEndY)[m_nTotalY] = m_aInput.getEndRow();
+     ++m_nTotalY;
+ 
+-    if (!m_aInput.m_bSkipEmpty || !rDoc.IsPrintEmpty(m_aInput.getStartColumn(), nPageStartRow, m_aInput.getEndColumn(), m_aInput.getEndRow(), m_aInput.getPrintTab()))
++    if (!m_aInput.m_bSkipEmpty || !rDoc.IsPrintEmpty(m_aInput.getStartColumn(), nPageStartRow, m_aInput.getEndColumn(), m_aInput.getEndRow(), m_aInput.getPrintTab())
++        || sc::excelpitch::ExcelPrintsEmptyPage(rDoc, m_aInput.getPrintTab(), m_aInput.getStartColumn(), nPageStartRow, m_aInput.m_bPrintArea))
+     {
+         auto& rPageRow = (*m_xPageRows)[m_nPagesY];
+         rPageRow.SetStartRow(nPageStartRow);
+@@ -3279,11 +3285,44 @@ void PrintPageRanges::calculate(ScDocument& rDoc, PrintPageRangesInput const& rI
+         rPageRow.SetPagesX(m_nPagesX);
+         if (m_aInput.m_bSkipEmpty)
+         {
+-            lcl_SetHidden(rDoc, m_aInput.getPrintTab(), rPageRow, m_aInput.getStartColumn(), *m_xPageEndX);
++            lcl_SetHidden(rDoc, m_aInput.getPrintTab(), rPageRow, m_aInput.getStartColumn(), *m_xPageEndX, m_aInput.m_bPrintArea);
+             m_nHiddenPages += m_nPagesX - rPageRow.CountVisible();
+         }
+         ++m_nPagesY;
+     }
++
++    // BUG-92: the pages after the last page that shows anything are not printed (Excel prints an empty page only when a later page
++    // has content). A page counts as content when it has text, a border, a drawing or a visible fill.
++    if (m_aInput.m_bSkipEmpty && !m_aInput.m_bPrintArea && sc::excelpitch::GetExcelUsedRangeMode(rDoc) >= 1)
++    {
++        const SCTAB nTab = m_aInput.getPrintTab();
++        // true: this page has content (stop); false: it was empty and is now hidden, or it was hidden already
++        auto aTrimPage = [&](size_t nX, size_t nY) -> bool
++        {
++            auto& rRow = (*m_xPageRows)[nY];
++            if (rRow.IsHidden(nX))
++                return false;
++            const SCCOL nStartCol = nX == 0 ? m_aInput.getStartColumn() : (*m_xPageEndX)[nX - 1] + 1;
++            if (sc::excelpitch::ExcelPageHasContent(rDoc, nTab, nStartCol, rRow.GetStartRow(), (*m_xPageEndX)[nX], rRow.GetEndRow()))
++                return true;
++            rRow.SetHidden(nX);
++            ++m_nHiddenPages;
++            return false;
++        };
++        bool bStop = false;
++        if (m_aInput.m_bTopDown)
++        {
++            for (size_t nX = m_nPagesX; nX-- > 0 && !bStop;)
++                for (size_t nY = m_nPagesY; nY-- > 0 && !bStop;)
++                    bStop = aTrimPage(nX, nY);
++        }
++        else
++        {
++            for (size_t nY = m_nPagesY; nY-- > 0 && !bStop;)
++                for (size_t nX = m_nPagesX; nX-- > 0 && !bStop;)
++                    bStop = aTrimPage(nX, nY);
++        }
++    }
+ }
+ 
+ } // end namespace sc
