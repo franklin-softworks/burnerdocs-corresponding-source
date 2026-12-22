@@ -1,0 +1,397 @@
+diff --git a/drawinglayer/Library_drawinglayer.mk b/drawinglayer/Library_drawinglayer.mk
+index 6997bd22457e..775455cde279 100644
+--- a/drawinglayer/Library_drawinglayer.mk
++++ b/drawinglayer/Library_drawinglayer.mk
+@@ -127,6 +127,7 @@ $(eval $(call gb_Library_add_exception_objects,drawinglayer,\
+     drawinglayer/source/primitive2d/helplineprimitive2d \
+     drawinglayer/source/primitive2d/hiddengeometryprimitive2d \
+     drawinglayer/source/primitive2d/invertprimitive2d \
++    drawinglayer/source/primitive2d/invisibletextprimitive2d \
+     drawinglayer/source/primitive2d/markerarrayprimitive2d \
+     drawinglayer/source/primitive2d/maskprimitive2d \
+     drawinglayer/source/primitive2d/mediaprimitive2d \
+diff --git a/drawinglayer/source/primitive2d/Tools.cxx b/drawinglayer/source/primitive2d/Tools.cxx
+index e1c3dfe96e80..41425383cddb 100644
+--- a/drawinglayer/source/primitive2d/Tools.cxx
++++ b/drawinglayer/source/primitive2d/Tools.cxx
+@@ -243,6 +243,8 @@ OUString idToString(sal_uInt32 nId)
+             return u"POLYPOLYGONALPHAGRADIENTPRIMITIVE2D"_ustr;
+         case PRIMITIVE2D_ID_TEXTHIERARCHYEMPHASISMARKPRIMITIVE2D:
+             return u"TEXTHIERARCHYEMPHASISMARKPRIMITIVE2D"_ustr;
++        case PRIMITIVE2D_ID_INVISIBLETEXTPRIMITIVE2D:
++            return u"INVISIBLETEXT"_ustr;
+         default:
+             return OUString::number((nId >> 16) & 0xFF) + "|" + OUString::number(nId & 0xFF);
+     }
+diff --git a/drawinglayer/source/primitive2d/invisibletextprimitive2d.cxx b/drawinglayer/source/primitive2d/invisibletextprimitive2d.cxx
+new file mode 100644
+index 000000000000..08a67384235f
+--- /dev/null
++++ b/drawinglayer/source/primitive2d/invisibletextprimitive2d.cxx
+@@ -0,0 +1,52 @@
++/* -*- Mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- */
++/*
++ * This file is part of the LibreOffice project.
++ *
++ * This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
++ *
++ * This file incorporates work covered by the following license notice:
++ *
++ *   Licensed to the Apache Software Foundation (ASF) under one or more
++ *   contributor license agreements. See the NOTICE file distributed
++ *   with this work for additional information regarding copyright
++ *   ownership. The ASF licenses this file to you under the Apache
++ *   License, Version 2.0 (the "License"); you may not use this file
++ *   except in compliance with the License. You may obtain a copy of
++ *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
++ */
++
++#include <drawinglayer/primitive2d/invisibletextprimitive2d.hxx>
++#include <drawinglayer/primitive2d/drawinglayer_primitivetypes2d.hxx>
++
++
++using namespace com::sun::star;
++
++
++namespace drawinglayer::primitive2d
++{
++        InvisibleTextPrimitive2D::InvisibleTextPrimitive2D(
++            Primitive2DContainer&& aChildren)
++        :   GroupPrimitive2D(std::move(aChildren))
++        {
++        }
++
++        basegfx::B2DRange InvisibleTextPrimitive2D::getB2DRange(const geometry::ViewInformation2D& /*rViewInformation*/) const
++        {
++            return basegfx::B2DRange();
++        }
++
++        void InvisibleTextPrimitive2D::get2DDecomposition(Primitive2DDecompositionVisitor& /*rVisitor*/, const geometry::ViewInformation2D& /*rViewInformation*/) const
++        {
++        }
++
++        // provide unique ID
++        sal_uInt32 InvisibleTextPrimitive2D::getPrimitive2DID() const
++        {
++            return PRIMITIVE2D_ID_INVISIBLETEXTPRIMITIVE2D;
++        }
++
++} // end of namespace
++
++/* vim:set shiftwidth=4 softtabstop=4 expandtab: */
+diff --git a/drawinglayer/source/processor2d/vclmetafileprocessor2d.cxx b/drawinglayer/source/processor2d/vclmetafileprocessor2d.cxx
+index a5df4492754a..60ec1732b9a0 100644
+--- a/drawinglayer/source/processor2d/vclmetafileprocessor2d.cxx
++++ b/drawinglayer/source/processor2d/vclmetafileprocessor2d.cxx
+@@ -63,6 +63,7 @@
+ #include <drawinglayer/primitive2d/pagepreviewprimitive2d.hxx>
+ #include <drawinglayer/primitive2d/epsprimitive2d.hxx>
+ #include <drawinglayer/primitive2d/structuretagprimitive2d.hxx>
++#include <drawinglayer/primitive2d/invisibletextprimitive2d.hxx>
+ #include <drawinglayer/primitive2d/objectinfoprimitive2d.hxx> // for Title/Description metadata
+ #include <drawinglayer/primitive2d/fillgraphicprimitive2d.hxx>
+ #include <drawinglayer/converters.hxx>
+@@ -889,6 +890,18 @@ void VclMetafileProcessor2D::processBasePrimitive2D(const primitive2d::BasePrimi
+                 static_cast<const primitive2d::StructureTagPrimitive2D&>(rCandidate));
+             break;
+         }
++        case PRIMITIVE2D_ID_INVISIBLETEXTPRIMITIVE2D:
++        {
++            // FG-160: the text of a Fontwork shape is drawn only in a PDF export, and invisible there (the
++            // shape itself is drawn as outlines): a text layer to search, select and copy
++            if (mpPDFExtOutDevData)
++            {
++                mpMetaFile->AddAction(new MetaCommentAction("FG160_INVISIBLE_TEXT_BEGIN"_ostr));
++                process(static_cast<const primitive2d::InvisibleTextPrimitive2D&>(rCandidate).getChildren());
++                mpMetaFile->AddAction(new MetaCommentAction("FG160_INVISIBLE_TEXT_END"_ostr));
++            }
++            break;
++        }
+         case PRIMITIVE2D_ID_EPSPRIMITIVE2D:
+         {
+             RenderEpsPrimitive2D(static_cast<const primitive2d::EpsPrimitive2D&>(rCandidate));
+diff --git a/include/drawinglayer/primitive2d/drawinglayer_primitivetypes2d.hxx b/include/drawinglayer/primitive2d/drawinglayer_primitivetypes2d.hxx
+index 8989f77c6b8b..75f724cef406 100644
+--- a/include/drawinglayer/primitive2d/drawinglayer_primitivetypes2d.hxx
++++ b/include/drawinglayer/primitive2d/drawinglayer_primitivetypes2d.hxx
+@@ -113,6 +113,7 @@
+ #define PRIMITIVE2D_ID_BITMAPALPHAPRIMITIVE2D               (PRIMITIVE2D_ID_RANGE_DRAWINGLAYER| 79)
+ #define PRIMITIVE2D_ID_POLYPOLYGONALPHAGRADIENTPRIMITIVE2D  (PRIMITIVE2D_ID_RANGE_DRAWINGLAYER| 80)
+ #define PRIMITIVE2D_ID_TEXTHIERARCHYEMPHASISMARKPRIMITIVE2D (PRIMITIVE2D_ID_RANGE_DRAWINGLAYER| 81)
++#define PRIMITIVE2D_ID_INVISIBLETEXTPRIMITIVE2D             (PRIMITIVE2D_ID_RANGE_DRAWINGLAYER| 82)
+ // When you add a new primitive, please update the drawinglayer::primitive2d::idToString() function
+ // in drawinglayer/source/primitive2d/Tools.cxx.
+ 
+diff --git a/include/drawinglayer/primitive2d/invisibletextprimitive2d.hxx b/include/drawinglayer/primitive2d/invisibletextprimitive2d.hxx
+new file mode 100644
+index 000000000000..91ef8812ca32
+--- /dev/null
++++ b/include/drawinglayer/primitive2d/invisibletextprimitive2d.hxx
+@@ -0,0 +1,50 @@
++/* -*- Mode: C++; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- */
++/*
++ * This file is part of the LibreOffice project.
++ *
++ * This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
++ *
++ * This file incorporates work covered by the following license notice:
++ *
++ *   Licensed to the Apache Software Foundation (ASF) under one or more
++ *   contributor license agreements. See the NOTICE file distributed
++ *   with this work for additional information regarding copyright
++ *   ownership. The ASF licenses this file to you under the Apache
++ *   License, Version 2.0 (the "License"); you may not use this file
++ *   except in compliance with the License. You may obtain a copy of
++ *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
++ */
++
++#pragma once
++
++#include <drawinglayer/drawinglayerdllapi.h>
++
++#include <drawinglayer/primitive2d/groupprimitive2d.hxx>
++
++
++namespace drawinglayer::primitive2d
++{
++        // FG-160: the text of a Fontwork shape. A Fontwork shape draws its text as outline polygons, so a PDF has
++        // the words but no text layer to search, select or copy. This primitive holds the shape's own text. It
++        // decomposes to nothing and has no range, so every renderer ignores it; only the PDF export (the
++        // metafile processor with PDF export data) draws it, as INVISIBLE text (render mode 3).
++        class DRAWINGLAYER_DLLPUBLIC InvisibleTextPrimitive2D final : public GroupPrimitive2D
++        {
++        public:
++            explicit InvisibleTextPrimitive2D(Primitive2DContainer&& aChildren);
++
++            // no range: the text must never change the bounds of its shape
++            virtual basegfx::B2DRange getB2DRange(const geometry::ViewInformation2D& rViewInformation) const override;
++
++            // decomposes to nothing
++            virtual void get2DDecomposition(Primitive2DDecompositionVisitor& rVisitor, const geometry::ViewInformation2D& rViewInformation) const override;
++
++            // provide unique ID
++            virtual sal_uInt32 getPrimitive2DID() const override;
++        };
++} // end of namespace drawinglayer::primitive2d
++
++
++/* vim:set shiftwidth=4 softtabstop=4 expandtab: */
+diff --git a/svx/inc/sdr/primitive2d/sdrcustomshapeprimitive2d.hxx b/svx/inc/sdr/primitive2d/sdrcustomshapeprimitive2d.hxx
+index 711bb529d0f1..508685c32d66 100644
+--- a/svx/inc/sdr/primitive2d/sdrcustomshapeprimitive2d.hxx
++++ b/svx/inc/sdr/primitive2d/sdrcustomshapeprimitive2d.hxx
+@@ -46,6 +46,10 @@ namespace drawinglayer::primitive2d
+ 
+             basegfx::B2DHomMatrix maTransform;
+ 
++            // FG-160: the text of a Fontwork shape, kept for the PDF export's invisible text layer
++            // (default = none; the shape's own text is suppressed for a TextPath shape)
++            attribute::SdrTextAttribute maInvisibleText;
++
+             // local decomposition.
+             virtual Primitive2DReference create2DDecomposition(const geometry::ViewInformation2D& aViewInformation) const override;
+ 
+@@ -56,7 +60,8 @@ namespace drawinglayer::primitive2d
+                 basegfx::B2DHomMatrix aTextBox,
+                 bool bWordWrap,
+                 bool b3DShape,
+-                basegfx::B2DHomMatrix aObjectMatrix);
++                basegfx::B2DHomMatrix aObjectMatrix,
++                attribute::SdrTextAttribute aInvisibleText = attribute::SdrTextAttribute());
+ 
+             // data access
+             const attribute::SdrEffectsTextAttribute& getSdrSTAttribute() const { return maSdrSTAttribute; }
+@@ -64,6 +69,7 @@ namespace drawinglayer::primitive2d
+             const basegfx::B2DHomMatrix& getTextBox() const { return maTextBox; }
+             bool getWordWrap() const { return mbWordWrap; }
+             bool get3DShape() const { return mb3DShape; }
++            const attribute::SdrTextAttribute& getInvisibleText() const { return maInvisibleText; }
+ 
+             // compare operator
+             virtual bool operator==(const BasePrimitive2D& rPrimitive) const override;
+diff --git a/svx/source/sdr/contact/viewcontactofsdrobjcustomshape.cxx b/svx/source/sdr/contact/viewcontactofsdrobjcustomshape.cxx
+index 73da479d0929..aebecd3e87bc 100644
+--- a/svx/source/sdr/contact/viewcontactofsdrobjcustomshape.cxx
++++ b/svx/source/sdr/contact/viewcontactofsdrobjcustomshape.cxx
+@@ -24,6 +24,9 @@
+ #include <sdr/primitive2d/sdrcustomshapeprimitive2d.hxx>
+ #include <basegfx/matrix/b2dhommatrixtools.hxx>
+ #include <vcl/canvastools.hxx>
++#ifdef __EMSCRIPTEN__
++#include <unistd.h>
++#endif
+ 
+ 
+ namespace sdr::contact
+@@ -115,6 +118,28 @@ namespace sdr::contact
+             drawinglayer::primitive2d::Primitive2DContainer xGroup;
+             bool bHasText(!aAttribute.getText().isDefault());
+ 
++            // FG-160: a Fontwork (TextPath) shape draws its words as outlines and its own text is suppressed above, so
++            // a PDF has no text layer. Keep the text for the PDF export's invisible text layer (the primitive holds
++            // it, no other renderer draws it). Kill switch: the worker writes /tmp/lo_fontwork_text_off (release flag
++            // fontworkTextLayer).
++            drawinglayer::attribute::SdrTextAttribute aInvisibleText;
++            if (GetCustomShapeObj().IsTextPath())
++            {
++#ifdef __EMSCRIPTEN__
++                const bool bTextLayerOn = access("/tmp/lo_fontwork_text_off", F_OK) != 0;
++#else
++                const bool bTextLayerOn = true;
++#endif
++                if (bTextLayerOn)
++                {
++                    aInvisibleText = drawinglayer::primitive2d::createNewSdrEffectsTextAttribute(
++                        rItemSet, GetCustomShapeObj().getText(0), false).getText();
++                    // the text box is laid out for the text, so it is needed whenever there is a text layer
++                    if (!aInvisibleText.isDefault())
++                        bHasText = true;
++                }
++            }
++
+             // create Primitive2DContainer from sub-geometry
+             const SdrObject* pSdrObjRepresentation = GetCustomShapeObj().GetSdrObjectFromCustomShape();
+             bool b3DShape(false);
+@@ -226,7 +251,8 @@ namespace sdr::contact
+                         aTextBoxMatrix,
+                         bWordWrap,
+                         b3DShape,
+-                        aObjectMatrix));
++                        aObjectMatrix,
++                        aInvisibleText));
+                 rVisitor.visit(xReference);
+             }
+         }
+diff --git a/svx/source/sdr/primitive2d/sdrcustomshapeprimitive2d.cxx b/svx/source/sdr/primitive2d/sdrcustomshapeprimitive2d.cxx
+index 7c697103c0bb..702c44c5955c 100644
+--- a/svx/source/sdr/primitive2d/sdrcustomshapeprimitive2d.cxx
++++ b/svx/source/sdr/primitive2d/sdrcustomshapeprimitive2d.cxx
+@@ -25,6 +25,7 @@
+ #include <svx/sdr/primitive2d/svx_primitivetypes2d.hxx>
+ #include <drawinglayer/attribute/sdrlineattribute.hxx>
+ #include <drawinglayer/primitive2d/groupprimitive2d.hxx>
++#include <drawinglayer/primitive2d/invisibletextprimitive2d.hxx>
+ #include <utility>
+ 
+ 
+@@ -95,6 +96,22 @@ namespace drawinglayer::primitive2d
+                 }
+             }
+ 
++            // FG-160: the words of a Fontwork shape as a text layer only the PDF export draws (invisible). After the
++            // shadow, so the shadow is not drawn for it; it has no range and no decomposition for any other renderer.
++            if (!getInvisibleText().isDefault())
++            {
++                Primitive2DContainer aInvisibleText;
++                aInvisibleText.push_back(
++                    createTextPrimitive(
++                        basegfx::B2DPolyPolygon(basegfx::utils::createUnitPolygon()),
++                        getTextBox(),
++                        getInvisibleText(),
++                        attribute::SdrLineAttribute(),
++                        false,
++                        getWordWrap()));
++                aRetval.push_back(new InvisibleTextPrimitive2D(std::move(aInvisibleText)));
++            }
++
+             return new GroupPrimitive2D(std::move(aRetval));
+         }
+ 
+@@ -104,13 +121,15 @@ namespace drawinglayer::primitive2d
+             basegfx::B2DHomMatrix aTextBox,
+             bool bWordWrap,
+             bool b3DShape,
+-            basegfx::B2DHomMatrix aTransform)
++            basegfx::B2DHomMatrix aTransform,
++            attribute::SdrTextAttribute aInvisibleText)
+         :   maSdrSTAttribute(rSdrSTAttribute),
+             maSubPrimitives(std::move(rSubPrimitives)),
+             maTextBox(std::move(aTextBox)),
+             mbWordWrap(bWordWrap),
+             mb3DShape(b3DShape),
+-            maTransform(std::move(aTransform))
++            maTransform(std::move(aTransform)),
++            maInvisibleText(std::move(aInvisibleText))
+         {
+         }
+ 
+@@ -124,7 +143,8 @@ namespace drawinglayer::primitive2d
+                     && getSubPrimitives() == rCompare.getSubPrimitives()
+                     && getTextBox() == rCompare.getTextBox()
+                     && getWordWrap() == rCompare.getWordWrap()
+-                    && get3DShape() == rCompare.get3DShape());
++                    && get3DShape() == rCompare.get3DShape()
++                    && getInvisibleText() == rCompare.getInvisibleText());
+             }
+ 
+             return false;
+diff --git a/vcl/inc/pdf/pdfwriter_impl.hxx b/vcl/inc/pdf/pdfwriter_impl.hxx
+index 7806a9aaa39d..1e3b5da5afe2 100644
+--- a/vcl/inc/pdf/pdfwriter_impl.hxx
++++ b/vcl/inc/pdf/pdfwriter_impl.hxx
+@@ -1072,6 +1072,8 @@ private:
+     void drawEmphasisMark(  tools::Long nX, tools::Long nY, const tools::PolyPolygon& rPolyPoly, bool bPolyLine, const tools::Rectangle& rRect1, const tools::Rectangle& rRect2 );
+ 
+     /* true if PDF/A-1a or PDF/A-1b is output */
++    /// FG-160: while true, text is written in render mode 3 (invisible): a searchable/selectable text layer under Fontwork outlines
++    bool m_bInvisibleText = false;
+     bool m_bIsPDF_A1 = false;
+     /* true if PDF/A-2a is output */
+     bool m_bIsPDF_A2 = false;
+diff --git a/vcl/source/gdi/pdfwriter_impl.cxx b/vcl/source/gdi/pdfwriter_impl.cxx
+index 9b798c0ed616..39190be2cc04 100644
+--- a/vcl/source/gdi/pdfwriter_impl.cxx
++++ b/vcl/source/gdi/pdfwriter_impl.cxx
+@@ -6980,6 +6980,9 @@ void PDFWriterImpl::drawLayout( SalLayout& rLayout, const OUString& rText, bool
+ 
+     // begin text object
+     aLine.append( "BT\n" );
++    // FG-160: invisible text layer (render mode 3) for Fontwork shapes; the text is neither filled nor stroked
++    if (m_bInvisibleText)
++        aLine.append("3 Tr\n");
+-    // outline attribute ?
+-    if( m_aCurrentPDFState.m_aFont.IsOutline() || bABold )
++    // outline attribute ? (FG-160: never for the invisible layer, mode 2 would draw it)
++    if( !m_bInvisibleText && ( m_aCurrentPDFState.m_aFont.IsOutline() || bABold ) )
+     {
+@@ -7190,6 +7193,9 @@ void PDFWriterImpl::drawLayout( SalLayout& rLayout, const OUString& rText, bool
+     }
+ 
+     // end textobject
++    // FG-160: the render mode outlives ET, so put it back inside the text object
++    if (m_bInvisibleText)
++        aLine.append("0 Tr\n");
+     aLine.append( "ET\n" );
+     if( bPop )
+         aLine.append( "Q\n" );
+@@ -7200,7 +7206,8 @@ void PDFWriterImpl::drawLayout( SalLayout& rLayout, const OUString& rText, bool
+     FontStrikeout eStrikeout = m_aCurrentPDFState.m_aFont.GetStrikeout();
+     FontLineStyle eUnderline = m_aCurrentPDFState.m_aFont.GetUnderline();
+     FontLineStyle eOverline  = m_aCurrentPDFState.m_aFont.GetOverline();
+-    if( bTextLines &&
++    // FG-160: an invisible text layer has no visible underline or strikeout
++    if( bTextLines && !m_bInvisibleText &&
+         (
+          ( eUnderline != LINESTYLE_NONE && eUnderline != LINESTYLE_DONTKNOW ) ||
+          ( eOverline  != LINESTYLE_NONE && eOverline  != LINESTYLE_DONTKNOW ) ||
+diff --git a/vcl/source/gdi/pdfwriter_impl2.cxx b/vcl/source/gdi/pdfwriter_impl2.cxx
+index 5793ae11d4c4..b241788dd79a 100644
+--- a/vcl/source/gdi/pdfwriter_impl2.cxx
++++ b/vcl/source/gdi/pdfwriter_impl2.cxx
+@@ -550,6 +550,12 @@ void PDFWriterImpl::playMetafile( const GDIMetaFile& i_rMtf, vcl::PDFExtOutDevDa
+                 break;
+ 
+                 case MetaActionType::COMMENT:
++                // FG-160: the invisible text layer of a Fontwork shape; handled whatever the context says, so a
++                // text that is meant to be invisible is never drawn visible
++                if (static_cast<const MetaCommentAction*>(pAction)->GetComment() == "FG160_INVISIBLE_TEXT_BEGIN")
++                    m_bInvisibleText = true;
++                else if (static_cast<const MetaCommentAction*>(pAction)->GetComment() == "FG160_INVISIBLE_TEXT_END")
++                    m_bInvisibleText = false;
+                 if( ! i_rContext.m_bTransparenciesWereRemoved )
+                 {
+                     const MetaCommentAction*    pA = static_cast<const MetaCommentAction*>(pAction);
