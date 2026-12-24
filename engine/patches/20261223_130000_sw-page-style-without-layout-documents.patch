@@ -1,0 +1,43 @@
+diff --git a/sw/source/core/docnode/node.cxx b/sw/source/core/docnode/node.cxx
+index f0bb2b939718..9642411c8c46 100644
+--- a/sw/source/core/docnode/node.cxx
++++ b/sw/source/core/docnode/node.cxx
+@@ -65,6 +65,7 @@
+ #include <IDocumentLayoutAccess.hxx>
+ #include <calbck.hxx>
+ #include <ndole.hxx>
++#include <cstdlib>
+ #include <memory>
+ #include <swcrsr.hxx>
+ #include <hints.hxx>
+@@ -754,6 +755,30 @@ const SwPageDesc* SwNode::FindPageDesc( SwNodeOffset* pPgDescNdIdx ) const
+         {
+             SwFindNearestNode aInfo( *pNd );
+             // Over all Nodes of all PageDescs
++#ifdef __EMSCRIPTEN__
++            // BUG-180 (WASM): the search below goes through the pages of the layout. A document without one (an HTML import keeps
++            // the headless controller) found nothing and got page style 0 ("Standard") for every paragraph after the first, so the
++            // DOCX and RTF export wrote a new-page section break after it. Without a layout, take the page style attributes of the
++            // document itself (kill switch: environment LO_WASM_NO_LAYOUT_PAGE_STYLE=0).
++            const char* pSwitch = std::getenv("LO_WASM_NO_LAYOUT_PAGE_STYLE");
++            if ( const_cast<SwDoc&>(rDoc).GetAllLayouts().empty() && !(pSwitch && pSwitch[0] == '0') )
++            {
++                // RES_PAGEDESC items are not listed by the attribute pool (no surrogate support); each one is registered as a
++                // client of its page style, so walk the page styles.
++                for (size_t i = 0; i < rDoc.GetPageDescCnt(); ++i)
++                {
++                    SwIterator<SwFormatPageDesc, sw::BroadcastingModify> aIter(rDoc.GetPageDesc(i));
++                    for (const SwFormatPageDesc* pItem = aIter.First(); pItem; pItem = aIter.Next())
++                    {
++                        const sw::BroadcastingModify* pMod = pItem->GetDefinedIn();
++                        if( auto pContentNode = dynamic_cast<const SwContentNode*>( pMod) )
++                            aInfo.CheckNode( *pContentNode );
++                        else if( auto pFormat = dynamic_cast<const SwFormat*>( pMod) )
++                            pFormat->GetInfo( aInfo );
++                    }
++                }
++            }
++#endif
+             for (SwRootFrame* pRootFrame : const_cast<SwDoc&>(rDoc).GetAllLayouts())
+             {
+                 const SwPageFrame* pPageFrameIter = pRootFrame->GetLastPage();
