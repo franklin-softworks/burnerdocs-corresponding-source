@@ -1,0 +1,38 @@
+diff --git a/sw/source/filter/ww8/rtfsdrexport.cxx b/sw/source/filter/ww8/rtfsdrexport.cxx
+index 356d3b6..080f48d 100644
+--- a/sw/source/filter/ww8/rtfsdrexport.cxx
++++ b/sw/source/filter/ww8/rtfsdrexport.cxx
+@@ -28,6 +28,8 @@
+ #include <editeng/fontitem.hxx>
+ #include <editeng/fhgtitem.hxx>
+ #include <svx/svdotext.hxx>
++#include <svx/svdoashp.hxx>
++#include <cstdlib>
+ #include <svx/unoapi.hxx>
+ #include <vcl/cvtgrf.hxx>
+ #include <textboxhelper.hxx>
+@@ -97,6 +99,24 @@ void RtfSdrExport::LeaveGroup() { m_bInGroup = false; }
+ 
+ void RtfSdrExport::AddShape(sal_uInt32 nShapeType, ShapeFlag nShapeFlags, sal_uInt32 /*nShapeId*/)
+ {
++#ifdef __EMSCRIPTEN__
++    // A custom shape whose geometry type the shape-type table does not know (a DOCX VML text box
++    // reads as type "0") gets ESCHER_ShpInst_Nil, and StartShape() writes nothing for that type, so
++    // the shape and the text it holds were lost. A shape that carries text (its own, or a text box
++    // frame attached to it) is written as a text box.
++    // Kill switch: LO_WASM_PAGE_FRAME_EXPORT=0 (the page-frame export switch; BUG-141).
++    if (nShapeType == ESCHER_ShpInst_Nil && m_pSdrObject
++        && dynamic_cast<const SdrObjCustomShape*>(m_pSdrObject))
++    {
++        const char* pSwitch = std::getenv("LO_WASM_PAGE_FRAME_EXPORT");
++        const SdrTextObj* pText = static_cast<const SdrTextObj*>(m_pSdrObject);
++        const SwFrameFormat* pFormat = FindFrameFormat(m_pSdrObject);
++        const bool bHasText = pText->GetOutlinerParaObject()
++                              || (pFormat && SwTextBoxHelper::getOtherTextBoxFormat(pFormat, RES_DRAWFRMFMT));
++        if ((!pSwitch || pSwitch[0] != '0') && bHasText)
++            nShapeType = ESCHER_ShpInst_TextBox;
++    }
++#endif
+     m_nShapeType = nShapeType;
+     m_nShapeFlags = nShapeFlags;
+ }
