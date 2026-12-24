@@ -1,0 +1,118 @@
+diff --git a/sw/source/filter/ww8/rtfattributeoutput.cxx b/sw/source/filter/ww8/rtfattributeoutput.cxx
+index 943e036..67af498 100644
+--- a/sw/source/filter/ww8/rtfattributeoutput.cxx
++++ b/sw/source/filter/ww8/rtfattributeoutput.cxx
+@@ -4887,8 +4887,38 @@ static OString ExportPICT(const SwFlyFrameFormat* pFlyFrameFormat, const Size& r
+             aRet.append("}"); //"}"
+         }
+ 
+-        tools::Long nXCroppedSize = rOrig.Width() - (rCr.GetLeft() + rCr.GetRight());
+-        tools::Long nYCroppedSize = rOrig.Height() - (rCr.GetTop() + rCr.GetBottom());
++        // BUG-189: a picture that was not found has no size of its own. A size of 0 x 0 makes Word
++        // break the page around it and hide the text behind it, so take the size it has on the page.
++        Size aOrig(rOrig);
++        Size aRendered(rRendered);
++        Size aMapped(rMapped);
++        const auto fnSize = [](tools::Long& rOwn, tools::Long& rShown, tools::Long& rInFile,
++                               tools::Long nCrop) {
++            constexpr tools::Long nOnePixel = 15; // twips
++            if (rOwn <= 0)
++            {
++                rShown = std::max(rShown, nOnePixel);
++                rOwn = rShown + nCrop;
++            }
++            // one direction alone can be missing (a picture with only a width or a height)
++            if (rInFile <= 0)
++                rInFile = o3tl::convert(rOwn, o3tl::Length::twip, o3tl::Length::mm100);
++        };
++        tools::Long nOwn = aOrig.Width(), nShown = aRendered.Width(), nInFile = aMapped.Width();
++        fnSize(nOwn, nShown, nInFile, rCr.GetLeft() + rCr.GetRight());
++        aOrig.setWidth(nOwn);
++        aRendered.setWidth(nShown);
++        aMapped.setWidth(nInFile);
++        nOwn = aOrig.Height();
++        nShown = aRendered.Height();
++        nInFile = aMapped.Height();
++        fnSize(nOwn, nShown, nInFile, rCr.GetTop() + rCr.GetBottom());
++        aOrig.setHeight(nOwn);
++        aRendered.setHeight(nShown);
++        aMapped.setHeight(nInFile);
++
++        tools::Long nXCroppedSize = aOrig.Width() - (rCr.GetLeft() + rCr.GetRight());
++        tools::Long nYCroppedSize = aOrig.Height() - (rCr.GetTop() + rCr.GetBottom());
+         /* Graphic with a zero height or width, typically copied from webpages, caused crashes. */
+         if (!nXCroppedSize)
+             nXCroppedSize = 100;
+@@ -4898,25 +4928,48 @@ static OString ExportPICT(const SwFlyFrameFormat* pFlyFrameFormat, const Size& r
+         //Given the original size and taking cropping into account
+         //first, how much has the original been scaled to get the
+         //final rendered size
++        sal_Int32 nScaleX = static_cast<sal_Int32>((100 * aRendered.Width()) / nXCroppedSize);
++        sal_Int32 nScaleY = static_cast<sal_Int32>((100 * aRendered.Height()) / nYCroppedSize);
++        sal_Int32 nCropLeft = rCr.GetLeft(), nCropRight = rCr.GetRight();
++        sal_Int32 nCropTop = rCr.GetTop(), nCropBottom = rCr.GetBottom();
++
++        // BUG-189: a large picture shown very small (a tracking pixel) has a scale below 1, which
++        // was written as 0. Word reads that as full size and hides the text around the huge
++        // picture. So shrink the goal size (and the crop with it) and write a scale of 100.
++        const auto fnTiny = [](sal_Int32& rScale, tools::Long& rGoal, sal_Int32& rCropA,
++                               sal_Int32& rCropB, tools::Long nShown, tools::Long nCropped) {
++            if (rScale != 0 || nCropped <= 0)
++                return;
++            constexpr tools::Long nOnePixel = 15; // twips
++            nShown = std::max(nShown, nOnePixel);
++            rGoal = std::max<sal_Int64>(1, sal_Int64(rGoal) * nShown / nCropped);
++            rCropA = static_cast<sal_Int32>(sal_Int64(rCropA) * nShown / nCropped);
++            rCropB = static_cast<sal_Int32>(sal_Int64(rCropB) * nShown / nCropped);
++            rScale = 100;
++        };
++        tools::Long nGoalWidth = aOrig.Width(), nGoalHeight = aOrig.Height();
++        fnTiny(nScaleX, nGoalWidth, nCropLeft, nCropRight, aRendered.Width(), nXCroppedSize);
++        fnTiny(nScaleY, nGoalHeight, nCropTop, nCropBottom, aRendered.Height(), nYCroppedSize);
++
+         aRet.append(
+             OOO_STRING_SVTOOLS_RTF_PICSCALEX
+-            + OString::number(static_cast<sal_Int32>((100 * rRendered.Width()) / nXCroppedSize))
++            + OString::number(nScaleX)
+             + OOO_STRING_SVTOOLS_RTF_PICSCALEY
+-            + OString::number(static_cast<sal_Int32>((100 * rRendered.Height()) / nYCroppedSize))
++            + OString::number(nScaleY)
+ 
+-            + OOO_STRING_SVTOOLS_RTF_PICCROPL + OString::number(rCr.GetLeft())
+-            + OOO_STRING_SVTOOLS_RTF_PICCROPR + OString::number(rCr.GetRight())
+-            + OOO_STRING_SVTOOLS_RTF_PICCROPT + OString::number(rCr.GetTop())
+-            + OOO_STRING_SVTOOLS_RTF_PICCROPB + OString::number(rCr.GetBottom())
++            + OOO_STRING_SVTOOLS_RTF_PICCROPL + OString::number(nCropLeft)
++            + OOO_STRING_SVTOOLS_RTF_PICCROPR + OString::number(nCropRight)
++            + OOO_STRING_SVTOOLS_RTF_PICCROPT + OString::number(nCropTop)
++            + OOO_STRING_SVTOOLS_RTF_PICCROPB + OString::number(nCropBottom)
+ 
+-            + OOO_STRING_SVTOOLS_RTF_PICW + OString::number(static_cast<sal_Int32>(rMapped.Width()))
++            + OOO_STRING_SVTOOLS_RTF_PICW + OString::number(static_cast<sal_Int32>(aMapped.Width()))
+             + OOO_STRING_SVTOOLS_RTF_PICH
+-            + OString::number(static_cast<sal_Int32>(rMapped.Height()))
++            + OString::number(static_cast<sal_Int32>(aMapped.Height()))
+ 
+             + OOO_STRING_SVTOOLS_RTF_PICWGOAL
+-            + OString::number(static_cast<sal_Int32>(rOrig.Width()))
++            + OString::number(static_cast<sal_Int32>(nGoalWidth))
+             + OOO_STRING_SVTOOLS_RTF_PICHGOAL
+-            + OString::number(static_cast<sal_Int32>(rOrig.Height()))
++            + OString::number(static_cast<sal_Int32>(nGoalHeight))
+ 
+             + pBLIPType);
+         if (bIsWMF)
+@@ -5240,10 +5293,11 @@ void RtfAttributeOutput::BulletDefinition(int /*nId*/, const Graphic& rGraphic,
+     m_rExport.Strm().WriteOString("{" OOO_STRING_SVTOOLS_RTF_IGNORE OOO_STRING_SVTOOLS_RTF_SHPPICT);
+     m_rExport.Strm().WriteOString("{" OOO_STRING_SVTOOLS_RTF_PICT OOO_STRING_SVTOOLS_RTF_PNGBLIP);
+ 
++    // BUG-189: never a size of 0 (a bullet picture that was not found)
+     m_rExport.Strm().WriteOString(OOO_STRING_SVTOOLS_RTF_PICWGOAL);
+-    m_rExport.Strm().WriteNumberAsString(aSize.Width());
++    m_rExport.Strm().WriteNumberAsString(std::max<tools::Long>(aSize.Width(), 15));
+     m_rExport.Strm().WriteOString(OOO_STRING_SVTOOLS_RTF_PICHGOAL);
+-    m_rExport.Strm().WriteNumberAsString(aSize.Height());
++    m_rExport.Strm().WriteNumberAsString(std::max<tools::Long>(aSize.Height(), 15));
+ 
+     m_rExport.Strm().WriteOString(SAL_NEWLINE_STRING);
+     const sal_uInt8* pGraphicAry = nullptr;

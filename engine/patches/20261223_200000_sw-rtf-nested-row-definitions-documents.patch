@@ -1,0 +1,105 @@
+diff --git a/sw/source/filter/ww8/rtfattributeoutput.cxx b/sw/source/filter/ww8/rtfattributeoutput.cxx
+index 545548a..943e036 100644
+--- a/sw/source/filter/ww8/rtfattributeoutput.cxx
++++ b/sw/source/filter/ww8/rtfattributeoutput.cxx
+@@ -249,7 +249,14 @@ sal_Int32 RtfAttributeOutput::StartParagraph(const ww8::WW8TableNodeInfo::Pointe
+             OSL_ENSURE(pDeepInner, "TableNodeInfoInner not found");
+             // Make sure we always start a row between ending one and starting a cell.
+             // In case of subtables, we may not get the first cell.
+-            if (pDeepInner && (pDeepInner->getCell() == 0 || m_bTableRowEnded))
++            bool bRowEnded = m_bTableRowEnded;
++#ifdef __EMSCRIPTEN__
++            // BUG-184 (WASM): the row that ended may be one of a table inside this nested row. Starting
++            // this row a second time left its first definition behind, and the outer row was closed with it.
++            if (m_nTableDepth > 1 && m_nEndedRowDepth > m_nTableDepth)
++                bRowEnded = false;
++#endif
++            if (pDeepInner && (pDeepInner->getCell() == 0 || bRowEnded))
+             {
+                 StartTableRow(pDeepInner);
+             }
+@@ -1558,7 +1565,18 @@ void RtfAttributeOutput::StartTableRow(
+ 
+     // We'll write the table definition for nested tables later
+     if (nCurrentDepth > 1)
++    {
++#ifdef __EMSCRIPTEN__
++        // BUG-184 (WASM): keep a nested row's definition by depth until the row ends. In the one shared
++        // buffer a table one level deeper appended to it, the row in between was then closed with the outer
++        // table's definition, and Word reported a corrupted table.
++        if (m_aRowDefs.isEmpty())
++            m_aNestedRowDefs.erase(nCurrentDepth);
++        else
++            m_aNestedRowDefs[nCurrentDepth] = m_aRowDefs.makeStringAndClear();
++#endif
+         return;
++    }
+     // Empty the previous row closing buffer before starting the new one,
+     // necessary for subtables.
+     m_rExport.Strm().WriteOString(m_aAfterRuns);
+@@ -1607,6 +1625,14 @@ void RtfAttributeOutput::EndTableRow()
+     {
+         m_aAfterRuns.append(
+             "{" OOO_STRING_SVTOOLS_RTF_IGNORE OOO_STRING_SVTOOLS_RTF_NESTTABLEPROPRS);
++#ifdef __EMSCRIPTEN__
++        if (auto it = m_aNestedRowDefs.find(m_nTableDepth); it != m_aNestedRowDefs.end())
++        {
++            m_aAfterRuns.append(it->second);
++            m_aNestedRowDefs.erase(it);
++        }
++        else
++#endif
+         if (!m_aRowDefs.isEmpty())
+         {
+             m_aAfterRuns.append(m_aRowDefs);
+@@ -1633,6 +1659,9 @@ void RtfAttributeOutput::EndTableRow()
+         m_aAfterRuns.append(OOO_STRING_SVTOOLS_RTF_ROW OOO_STRING_SVTOOLS_RTF_PARD " ");
+     }
+     m_bTableRowEnded = true;
++#ifdef __EMSCRIPTEN__
++    m_nEndedRowDepth = m_nTableDepth;
++#endif
+ }
+ 
+ void RtfAttributeOutput::EndTable()
+@@ -2510,6 +2539,12 @@ void RtfAttributeOutput::writeTextFrame(const ww8::Frame& rFrame, bool bTextBox)
+         m_rExport.m_pTableInfo = std::make_shared<ww8::WW8TableInfo>();
+         std::unique_ptr<SwWriteTable> pTableWrt(std::move(m_pTableWrt));
+         sal_uInt32 nTableDepth = m_nTableDepth;
++#ifdef __EMSCRIPTEN__
++        // BUG-184 (WASM): tables inside the frame count their depth from 1 again.
++        std::map<sal_uInt32, OString> aNestedRowDefs;
++        aNestedRowDefs.swap(m_aNestedRowDefs);
++        const sal_uInt32 nEndedRowDepth = m_nEndedRowDepth;
++#endif
+ 
+         m_nTableDepth = 0;
+         /*
+@@ -2546,6 +2581,10 @@ void RtfAttributeOutput::writeTextFrame(const ww8::Frame& rFrame, bool bTextBox)
+         m_rExport.m_pTableInfo = std::move(pTableInfoOrig);
+         m_pTableWrt = std::move(pTableWrt);
+         m_nTableDepth = nTableDepth;
++#ifdef __EMSCRIPTEN__
++        m_aNestedRowDefs.swap(aNestedRowDefs);
++        m_nEndedRowDepth = nEndedRowDepth;
++#endif
+     }
+ 
+     m_rExport.m_pParentFrame = nullptr;
+diff --git a/sw/source/filter/ww8/rtfattributeoutput.hxx b/sw/source/filter/ww8/rtfattributeoutput.hxx
+index 289773a..541d670 100644
+--- a/sw/source/filter/ww8/rtfattributeoutput.hxx
++++ b/sw/source/filter/ww8/rtfattributeoutput.hxx
+@@ -671,6 +671,12 @@ private:
+      * after the nested tables).
+      */
+     std::vector<OString> m_aTables;
++#ifdef __EMSCRIPTEN__
++    /// Row definitions of nested rows that have started and not ended yet, by depth (BUG-184).
++    std::map<sal_uInt32, OString> m_aNestedRowDefs;
++    /// The depth of the row that ended last (BUG-184).
++    sal_uInt32 m_nEndedRowDepth = 0;
++#endif
+     /*
+      * If cell info is already output.
+      */
