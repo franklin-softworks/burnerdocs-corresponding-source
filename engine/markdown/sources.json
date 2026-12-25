@@ -1,0 +1,313 @@
+[
+ {
+  "id": "pandoc-3.10",
+  "kind": "source",
+  "name": "pandoc",
+  "version": "3.10",
+  "url": "https://github.com/jgm/pandoc/archive/9376458c26d25d222e5a898ede254ebb2f47ffbe.tar.gz",
+  "sha256": "92b493041c34cdf856ebf3570d7314114a43d103aaf53b526ffa664f1ec975ed",
+  "licence": "GPL-2.0-or-later",
+  "note": "tag 3.10, commit 9376458c26d25d222e5a898ede254ebb2f47ffbe; its wasm/, pandoc-cli/ and cabal files are built by the recipe"
+ },
+ {
+  "id": "ghc-lib-file-io-21303160b5dd",
+  "kind": "compiler-library",
+  "name": "file-io",
+  "version": "ghc-submodule-21303160b5dd",
+  "url": "https://gitlab.haskell.org/ghc/packages/file-io/-/archive/21303160b5dd91d6197bd1d20a8796ba2a819d4e/file-io-21303160b5dd91d6197bd1d20a8796ba2a819d4e.tar.gz",
+  "sha256": "4c5ec47f8348e6378bedec987c6dc9cac48cc14c29ae4b77fe51a7ebf7a2f363",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/file-io"
+ },
+ {
+  "id": "ghc-lib-deepseq-ae2762ac241a",
+  "kind": "compiler-library",
+  "name": "deepseq",
+  "version": "ghc-submodule-ae2762ac241a",
+  "url": "https://gitlab.haskell.org/ghc/packages/deepseq/-/archive/ae2762ac241a61852c9ff4c287af234fb1ad931f/deepseq-ae2762ac241a61852c9ff4c287af234fb1ad931f.tar.gz",
+  "sha256": "05cc1cdb94ec570c566f8bdccb1c52e9d13237f13b9b48b414e488841505cdca",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/deepseq"
+ },
+ {
+  "id": "ghc-lib-pretty-c3a1469306b3",
+  "kind": "compiler-library",
+  "name": "pretty",
+  "version": "ghc-submodule-c3a1469306b3",
+  "url": "https://gitlab.haskell.org/ghc/packages/pretty/-/archive/c3a1469306b35fa5d023dc570554f97f1a90435d/pretty-c3a1469306b35fa5d023dc570554f97f1a90435d.tar.gz",
+  "sha256": "ee5c28829ac6c3345ecb2c240d007aa023bf373993546af00fba00544c639662",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/pretty"
+ },
+ {
+  "id": "ghc-lib-mtl-37cbd924cb71",
+  "kind": "compiler-library",
+  "name": "mtl",
+  "version": "ghc-submodule-37cbd924cb71",
+  "url": "https://gitlab.haskell.org/ghc/packages/mtl/-/archive/37cbd924cb71eba591a2e2b6b131767f632d22c9/mtl-37cbd924cb71eba591a2e2b6b131767f632d22c9.tar.gz",
+  "sha256": "46ad4a53c5eaa02832d0aa3d2747d59c635c55ccd5a0901574dc6e22e31df20f",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/mtl"
+ },
+ {
+  "id": "ghc-lib-time-507f50844802",
+  "kind": "compiler-library",
+  "name": "time",
+  "version": "ghc-submodule-507f50844802",
+  "url": "https://gitlab.haskell.org/ghc/packages/time/-/archive/507f50844802f1469ba6cadfeefd4e3fecee0416/time-507f50844802f1469ba6cadfeefd4e3fecee0416.tar.gz",
+  "sha256": "55b3a627ba133e6c540167d19dc3f6a9c7991a0fdcb4d4908b40292d0972f459",
+  "licence": "BSD-2-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/time"
+ },
+ {
+  "id": "ghc-lib-array-6d59d5deb4f2",
+  "kind": "compiler-library",
+  "name": "array",
+  "version": "ghc-submodule-6d59d5deb4f2",
+  "url": "https://gitlab.haskell.org/ghc/packages/array/-/archive/6d59d5deb4f2a12656ab4c4371c0d12dac4875ef/array-6d59d5deb4f2a12656ab4c4371c0d12dac4875ef.tar.gz",
+  "sha256": "dcb203de85748505b6586d9d6375a4b9cdb0d807241b31e474dd3f09830729d2",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/array"
+ },
+ {
+  "id": "ghc-lib-unix-60f432b76871",
+  "kind": "compiler-library",
+  "name": "unix",
+  "version": "ghc-submodule-60f432b76871",
+  "url": "https://gitlab.haskell.org/ghc/packages/unix/-/archive/60f432b76871bd7787df07dd3e2a567caba393f5/unix-60f432b76871bd7787df07dd3e2a567caba393f5.tar.gz",
+  "sha256": "f8a88c45a7d7bbe2098e6b972f135df642c5b0e6cda96409d3de8014cd7d8e3c",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/unix"
+ },
+ {
+  "id": "ghc-lib-text-5f343f668f42",
+  "kind": "compiler-library",
+  "name": "text",
+  "version": "ghc-submodule-5f343f668f42",
+  "url": "https://gitlab.haskell.org/ghc/packages/text/-/archive/5f343f668f421bfb30cead594e52d0ac6206ff67/text-5f343f668f421bfb30cead594e52d0ac6206ff67.tar.gz",
+  "sha256": "8765963d76534fb6f34e22fe55dff2b1a4bca13994173eaffed6f31036080540",
+  "licence": "BSD-2-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/text"
+ },
+ {
+  "id": "ghc-lib-containers-801b06e5d439",
+  "kind": "compiler-library",
+  "name": "containers",
+  "version": "ghc-submodule-801b06e5d439",
+  "url": "https://gitlab.haskell.org/ghc/packages/containers/-/archive/801b06e5d4392b028e519d5ca116a2881d559721/containers-801b06e5d4392b028e519d5ca116a2881d559721.tar.gz",
+  "sha256": "122748002aa149c249d5e97f998a2d382980860c15e1de176790a8fb8a88ab8f",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/containers"
+ },
+ {
+  "id": "ghc-lib-os-string-c08666bf7bf5",
+  "kind": "compiler-library",
+  "name": "os-string",
+  "version": "ghc-submodule-c08666bf7bf5",
+  "url": "https://gitlab.haskell.org/ghc/packages/os-string/-/archive/c08666bf7bf528e607fc1eacc20032ec59e69df3/os-string-c08666bf7bf528e607fc1eacc20032ec59e69df3.tar.gz",
+  "sha256": "c85218820c5e14d8082696956b6584f859271f5da887aa730ab60a1ca23bd617",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/os-string"
+ },
+ {
+  "id": "ghc-lib-stm-23bdcc231996",
+  "kind": "compiler-library",
+  "name": "stm",
+  "version": "ghc-submodule-23bdcc231996",
+  "url": "https://gitlab.haskell.org/ghc/packages/stm/-/archive/23bdcc2319965911af28542e76fc01f37c107d40/stm-23bdcc2319965911af28542e76fc01f37c107d40.tar.gz",
+  "sha256": "ea072fd3f4e70bbc7f361f7a7ecbf2e520d0a7df164626df26c26d42697599da",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/stm"
+ },
+ {
+  "id": "ghc-lib-binary-a625eee2eb9d",
+  "kind": "compiler-library",
+  "name": "binary",
+  "version": "ghc-submodule-a625eee2eb9d",
+  "url": "https://gitlab.haskell.org/ghc/packages/binary/-/archive/a625eee2eb9dfb4019c051b59d6007c9dded88aa/binary-a625eee2eb9dfb4019c051b59d6007c9dded88aa.tar.gz",
+  "sha256": "8a39ee69f5636d7975347a4fc44e938e085159e5557f3f02bc9332aec0fc7c02",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/binary"
+ },
+ {
+  "id": "ghc-lib-bytestring-d984ad00644c",
+  "kind": "compiler-library",
+  "name": "bytestring",
+  "version": "ghc-submodule-d984ad00644c",
+  "url": "https://gitlab.haskell.org/ghc/packages/bytestring/-/archive/d984ad00644c0157bad04900434b9d36f23633c5/bytestring-d984ad00644c0157bad04900434b9d36f23633c5.tar.gz",
+  "sha256": "25f5a8ebeab7d5b7926b70f431c22516cbe0b85cdd9615185f99e8393bc6ee30",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/bytestring"
+ },
+ {
+  "id": "ghc-lib-exceptions-81bfd6e0ca63",
+  "kind": "compiler-library",
+  "name": "exceptions",
+  "version": "ghc-submodule-81bfd6e0ca63",
+  "url": "https://gitlab.haskell.org/ghc/packages/exceptions/-/archive/81bfd6e0ca631f315658201ae02e30046678f056/exceptions-81bfd6e0ca631f315658201ae02e30046678f056.tar.gz",
+  "sha256": "2425b687d13f96febf14b9b4b037155ae0d5776decc33e61d4f9c126602ebcdb",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/exceptions"
+ },
+ {
+  "id": "ghc-lib-process-ae50731b5fb2",
+  "kind": "compiler-library",
+  "name": "process",
+  "version": "ghc-submodule-ae50731b5fb2",
+  "url": "https://gitlab.haskell.org/ghc/packages/process/-/archive/ae50731b5fb221a7631f7e9d818fc6716c85c51e/process-ae50731b5fb221a7631f7e9d818fc6716c85c51e.tar.gz",
+  "sha256": "48e6832576a78bd0b5f02a40a3d557cfd8a6d037e53ea08e34a3cd4a1bea68af",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/process"
+ },
+ {
+  "id": "ghc-lib-filepath-cbcd0ccf92f4",
+  "kind": "compiler-library",
+  "name": "filepath",
+  "version": "ghc-submodule-cbcd0ccf92f4",
+  "url": "https://gitlab.haskell.org/ghc/packages/filepath/-/archive/cbcd0ccf92f47e6c10fb9cc513a7b26facfc19fe/filepath-cbcd0ccf92f47e6c10fb9cc513a7b26facfc19fe.tar.gz",
+  "sha256": "44adb4bb1bb3e68ff81816650a3d2ddcd96d7a2117a3a4014769826b8557f96f",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/filepath"
+ },
+ {
+  "id": "ghc-lib-directory-6442a3cf04f7",
+  "kind": "compiler-library",
+  "name": "directory",
+  "version": "ghc-submodule-6442a3cf04f7",
+  "url": "https://gitlab.haskell.org/ghc/packages/directory/-/archive/6442a3cf04f74d82cdf8c9213324313d52b23d28/directory-6442a3cf04f74d82cdf8c9213324313d52b23d28.tar.gz",
+  "sha256": "7b1b62206f793a2e38ecd40369cc728b662b0dbaa361877c1756e93af766ef8f",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/directory"
+ },
+ {
+  "id": "ghc-lib-parsec-552730e23e1f",
+  "kind": "compiler-library",
+  "name": "parsec",
+  "version": "ghc-submodule-552730e23e1f",
+  "url": "https://gitlab.haskell.org/ghc/packages/parsec/-/archive/552730e23e1fd2dae46a60d75138b8d173492462/parsec-552730e23e1fd2dae46a60d75138b8d173492462.tar.gz",
+  "sha256": "1857869e937dee23050e3a079ebd0c65343747b2c00bf62730757f432866b11c",
+  "licence": "BSD-2-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/parsec"
+ },
+ {
+  "id": "ghc-lib-transformers-cee47cca7705",
+  "kind": "compiler-library",
+  "name": "transformers",
+  "version": "ghc-submodule-cee47cca7705",
+  "url": "https://gitlab.haskell.org/ghc/packages/transformers/-/archive/cee47cca7705edafe0a5839439e679edbd61890a/transformers-cee47cca7705edafe0a5839439e679edbd61890a.tar.gz",
+  "sha256": "036dca1fcf75cc6c3ee9dc2c26aaa5bc1e9260b5b665711b970a49cadbb9703f",
+  "licence": "BSD-3-Clause",
+  "note": "boot library at the commit GHC 9.14.1.20251219 pins as libraries/transformers"
+ },
+ {
+  "id": "ghc-9.14.1.20251219",
+  "kind": "compiler-runtime",
+  "name": "ghc",
+  "version": "9.14.1.20251219",
+  "url": "https://github.com/ghc/ghc/archive/f912206464a8bb128fd46a4b843fec2ef2b26ccb.tar.gz",
+  "sha256": "35239e86ce97cf5e9906695f1beebca9f90bff24b52e449f4783ed1017c9f3c6",
+  "licence": "BSD-3-Clause",
+  "note": "GHC at commit f912206464a8bb128fd46a4b843fec2ef2b26ccb (the rts, ghc-internal, ghc-prim, ghc-bignum, ghc-boot-th, template-haskell, integer-gmp that are linked into the module); submodule libraries are the ghc-lib-* rows"
+ },
+ {
+  "id": "gmp-tarballs-01149ce3471128e9fe0feca607579981f4b64395",
+  "kind": "compiler-library",
+  "name": "gmp",
+  "version": "6.3.0",
+  "url": "https://gitlab.haskell.org/ghc/gmp-tarballs/-/archive/01149ce3471128e9fe0feca607579981f4b64395/gmp-tarballs-01149ce3471128e9fe0feca607579981f4b64395.tar.gz",
+  "sha256": "f10101216da14bb2dd48bee833c4cb082a3f2ac911cf96add144421700ad11dc",
+  "licence": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+  "note": "GHC's gmp-6.3.0 tarball with its wasm32-wasi patch (statically linked as the bignum backend of the 9.14 flavour); we elect GPL-2.0-or-later"
+ },
+ {
+  "id": "git-conduit-6b98f070fea0",
+  "kind": "git",
+  "name": "conduit",
+  "version": "6b98f070fea09a3bf0a5d0897a2e27e3aa91c8fe",
+  "url": "https://github.com/snoyberg/conduit/archive/6b98f070fea09a3bf0a5d0897a2e27e3aa91c8fe.tar.gz",
+  "sha256": "91e20c64bcc364f701a08635837c46d1e7c3efbb45cc56101ed1c0d1fddb9923",
+  "licence": "MIT",
+  "note": "source-repository-package of cabal.project, patched by engine/patches/markdown/"
+ },
+ {
+  "id": "git-ram-6e49475ae7b4",
+  "kind": "git",
+  "name": "ram",
+  "version": "6e49475ae7b4b3545923407388690234d838dc45",
+  "url": "https://github.com/jappeace/ram/archive/6e49475ae7b4b3545923407388690234d838dc45.tar.gz",
+  "sha256": "3451b5b716ff723dc37ecd60b7d68254250ead12ae15b1a702a0e061f68d7e04",
+  "licence": "BSD-3-Clause",
+  "note": "source-repository-package of cabal.project, patched by engine/patches/markdown/"
+ },
+ {
+  "id": "git-streaming-commons-ca45d29704d1",
+  "kind": "git",
+  "name": "streaming-commons",
+  "version": "ca45d29704d1da3e4246ab5b8b377477a8319632",
+  "url": "https://github.com/fpco/streaming-commons/archive/ca45d29704d1da3e4246ab5b8b377477a8319632.tar.gz",
+  "sha256": "0874f0ae5723c80340fd2d4e035a56891a4e2721db33a513dcc654d5f893a26a",
+  "licence": "MIT",
+  "note": "source-repository-package of cabal.project, patched by engine/patches/markdown/"
+ },
+ {
+  "id": "git-xml-c9f95e31b0a5",
+  "kind": "git",
+  "name": "xml",
+  "version": "c9f95e31b0a512ee1a34aa6ca823c2fc7352e8a5",
+  "url": "https://github.com/snoyberg/xml/archive/c9f95e31b0a512ee1a34aa6ca823c2fc7352e8a5.tar.gz",
+  "sha256": "0a4e15c153f824f6b69e6ef1bf08e96c6b12be3c62e8dd78040dbf94eabd98eb",
+  "licence": "MIT",
+  "note": "source-repository-package of cabal.project, patched by engine/patches/markdown/"
+ },
+ {
+  "id": "git-splitmix-419c763825d6",
+  "kind": "git",
+  "name": "splitmix",
+  "version": "419c763825d6e0dceb266ef64e9cbcb7e07a481f",
+  "url": "https://github.com/haskellari/splitmix/archive/419c763825d6e0dceb266ef64e9cbcb7e07a481f.tar.gz",
+  "sha256": "f5b82e9fea3a505a8db8f78fb794e8674bd21d7bf8f303f7f5ca5d577af01565",
+  "licence": "BSD-3-Clause",
+  "note": "source-repository-package of cabal.project, patched by engine/patches/markdown/"
+ },
+ {
+  "id": "wasi-libc-951e93b336cb",
+  "kind": "sysroot",
+  "name": "wasi-libc",
+  "version": "951e93b336cb0ffac3ab2874640b70ed854fdf27",
+  "url": "https://github.com/WebAssembly/wasi-libc/archive/951e93b336cb0ffac3ab2874640b70ed854fdf27.tar.gz",
+  "sha256": "483a6e35ccff609ac7a3a1d37164ab1f22e40f901378102bc2d8f0b29bbca440",
+  "licence": "Apache-2.0 WITH LLVM-exception AND MIT AND BSD-2-Clause",
+  "note": "the commit wasi-sdk 29.0 (haskell-wasm build) names in its VERSION file; libc.a and libm.a are linked"
+ },
+ {
+  "id": "llvm-project-abacb164cdfb",
+  "kind": "sysroot",
+  "name": "llvm-project",
+  "version": "abacb164cdfb155c778c9fd197682353415bce5b (21.1.8)",
+  "url": "https://github.com/llvm/llvm-project/archive/abacb164cdfb155c778c9fd197682353415bce5b.tar.gz",
+  "sha256": "afbe35e3ecaf26284d0be5f853ac2c0dd78a6786bfe6d2f1cbceb2cdb779e047",
+  "licence": "Apache-2.0 WITH LLVM-exception",
+  "note": "libc++, libc++abi and compiler-rt builtins (the C++ of the text package, simdutf) as wasi-sdk 29.0 builds them"
+ },
+ {
+  "id": "libffi-wasm-e2dbdd8ded95",
+  "kind": "sysroot",
+  "name": "libffi-wasm",
+  "version": "e2dbdd8ded953e7a4df42c192da65ab36b9f0345",
+  "url": "https://gitlab.haskell.org/haskell-wasm/libffi-wasm/-/archive/e2dbdd8ded953e7a4df42c192da65ab36b9f0345/libffi-wasm-e2dbdd8ded953e7a4df42c192da65ab36b9f0345.tar.gz",
+  "sha256": "85cc1623aeea0206184b54702607d90e5a82eb5f3839fbc1befab2ef76ceb760",
+  "licence": "unstated at this commit (upstream added a LICENSE in 2026)",
+  "note": "libffi for wasm32-wasi (libffi.a is linked for the FFI). INFERRED pin: the last commit before the 20250310T060803 release of the binary that toolchain.lock.json pins; to be confirmed by the toolchain owner"
+ },
+ {
+  "id": "ghc-wasm-meta-e950d94ea9a0",
+  "kind": "recipe",
+  "name": "ghc-wasm-meta",
+  "version": "e950d94ea9a091d64ee38ff735e52d46191e76af",
+  "url": "https://github.com/haskell-wasm/ghc-wasm-meta/archive/e950d94ea9a091d64ee38ff735e52d46191e76af.tar.gz",
+  "sha256": "d27a0be9a7aba1dcebf705ae2306b9f71d22952501f4ab229a3455593c95055d",
+  "licence": "unstated (no LICENSE file in the tree)",
+  "note": "the toolchain recipe: wasm-run/*.mjs and cabal.th.config are used by engine/markdown/toolchain.sh; not linked",
+  "role": "build-tool"
+ }
+]
