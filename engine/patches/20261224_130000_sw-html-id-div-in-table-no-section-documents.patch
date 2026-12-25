@@ -1,0 +1,116 @@
+diff --git a/sw/source/filter/html/htmlsect.cxx b/sw/source/filter/html/htmlsect.cxx
+index c966435a2268..4597baebf081 100644
+--- a/sw/source/filter/html/htmlsect.cxx
++++ b/sw/source/filter/html/htmlsect.cxx
+@@ -325,13 +325,34 @@ void SwHTMLParser::NewDivision( HtmlTokenId nToken )
+             aFrameItemSet.Put( *pItem );
+             aItemSet.ClearItem( RES_BACKGROUND );
+         }
++#ifdef __EMSCRIPTEN__
++        // BUG-193: Writer does not split a table row that holds a section with a table in it (or any section, when
++        // the table is itself in a section), not even a row taller than the page: a <div id="..."> in a tall cell
++        // lost all text below the first page. The section is still made, so that everything measured while reading
++        // (column widths stop at a section's end) stays as it was, and is removed once the document is read; the
++        // id stays as a bookmark. A div with a background keeps its section: it paints the block's whole width.
++        bool bUnwrap = false;
++        if( aHRef.isEmpty() && IsNewDoc()
++            && (m_xTable || m_pPam->GetPoint()->GetNode().FindTableNode()) )
++        {
++            const SvxBrushItem* pBack = aFrameItemSet.GetItemIfSet( RES_BACKGROUND, false );
++            bUnwrap = !pBack || (pBack->GetColor() == COL_TRANSPARENT && pBack->GetGraphicPos() == GPOS_NONE);
++        }
++#endif
+         if( const SvxFrameDirectionItem* pItem = aItemSet.GetItemIfSet( RES_FRAMEDIR, false ) )
+         {
+             aFrameItemSet.Put( *pItem );
++#ifdef __EMSCRIPTEN__
++            if( !bUnwrap ) // the paragraphs need it once the section is gone
++#endif
+             aItemSet.ClearItem( RES_FRAMEDIR );
+         }
+ 
+         m_xDoc->InsertSwSection( *m_pPam, aSection, nullptr, &aFrameItemSet, false );
++#ifdef __EMSCRIPTEN__
++        if( bUnwrap )
++            m_aSectionsToUnwrap.push_back( aName );
++#endif
+ 
+         // maybe jump to section
+         if( JumpToMarks::Region == m_eJumpTo && aName == m_sJmpMark )
+@@ -361,7 +382,11 @@ void SwHTMLParser::NewDivision( HtmlTokenId nToken )
+         xCntxt->SetSpansSection( true );
+ 
+         // don't insert Bookmarks with same name as sections
+-        if( !aPropInfo.m_aId.isEmpty() && aPropInfo.m_aId==aName )
++        if( !aPropInfo.m_aId.isEmpty() && aPropInfo.m_aId==aName
++#ifdef __EMSCRIPTEN__
++            && !bUnwrap
++#endif
++          )
+             aPropInfo.m_aId.clear();
+     }
+     else
+diff --git a/sw/source/filter/html/swhtml.cxx b/sw/source/filter/html/swhtml.cxx
+index 828dba2e24aa..14dc5cdc214b 100644
+--- a/sw/source/filter/html/swhtml.cxx
++++ b/sw/source/filter/html/swhtml.cxx
+@@ -83,6 +83,10 @@
+ #include <fmtfollowtextflow.hxx>
+ #include <fmtornt.hxx>
+ #include <doc.hxx>
++#ifdef __EMSCRIPTEN__
++#include <docary.hxx>
++#include <section.hxx>
++#endif
+ #include <IDocumentUndoRedo.hxx>
+ #include <IDocumentSettingAccess.hxx>
+ #include <IDocumentLayoutAccess.hxx>
+@@ -922,6 +926,24 @@ void SwHTMLParser::Continue( HtmlTokenId nToken )
+             }
+         }
+ 
++#ifdef __EMSCRIPTEN__
++        // BUG-193: the tables are built and their columns measured; take the sections of <div id> out of them
++        // (see SwHTMLParser::NewDivision). The content stays, and the id is a bookmark.
++        if( !m_aSectionsToUnwrap.empty() )
++        {
++            const std::set<UIName> aNames( m_aSectionsToUnwrap.begin(), m_aSectionsToUnwrap.end() );
++            std::vector<SwSectionFormat*> aFormats;
++            for( SwSectionFormat* pFormat : m_xDoc->GetSections() )
++            {
++                const SwSection* pSection = pFormat->GetSection();
++                if( pSection && aNames.count( pSection->GetSectionName() ) )
++                    aFormats.push_back( pFormat );
++            }
++            for( SwSectionFormat* pFormat : aFormats )
++                m_xDoc->DelSectionFormat( pFormat );
++            m_aSectionsToUnwrap.clear();
++        }
++#endif
+         if( m_bUpdateDocStat )
+         {
+             m_xDoc->getIDocumentStatistics().UpdateDocStat( false, true );
+diff --git a/sw/source/filter/html/swhtml.hxx b/sw/source/filter/html/swhtml.hxx
+index 205208980100..d474c4b0a88b 100644
+--- a/sw/source/filter/html/swhtml.hxx
++++ b/sw/source/filter/html/swhtml.hxx
+@@ -33,6 +33,9 @@
+ #include <fltshell.hxx>
+ #include <swtypes.hxx>
+ #include <txtftn.hxx>
++#ifdef __EMSCRIPTEN__
++#include <names.hxx>
++#endif
+ #include <com/sun/star/drawing/XShape.hpp>
+ #include <com/sun/star/form/XFormComponent.hpp>
+ #include <com/sun/star/beans/XPropertySet.hpp>
+@@ -401,6 +404,9 @@ class SwHTMLParser : public SfxHTMLParser, public SvtListener
+     SwNodeIndex     *m_pSttNdIdx;
+ 
+     std::vector<HTMLTable*> m_aTables;
++#ifdef __EMSCRIPTEN__
++    std::vector<UIName> m_aSectionsToUnwrap; // BUG-193: <div id> sections in tables, removed when all is read
++#endif
+     std::shared_ptr<HTMLTable> m_xTable; // current "outermost" table
+     SwHTMLForm_Impl* m_pFormImpl;   // current form
+     rtl::Reference<SdrTextObj> m_pMarquee;    // current marquee
