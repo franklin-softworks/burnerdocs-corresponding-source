@@ -1,0 +1,50 @@
+diff --git a/vcl/source/gdi/pdfwriter_impl.cxx b/vcl/source/gdi/pdfwriter_impl.cxx
+--- a/vcl/source/gdi/pdfwriter_impl.cxx
++++ b/vcl/source/gdi/pdfwriter_impl.cxx
+@@ -3809,8 +3809,16 @@
+                 bool bFileSpec = false;
+                 //check if relative file link is requested and if the protocol is 'file://'
+                 if( m_aContext.RelFsys && eBaseProtocol == eTargetProtocol && eTargetProtocol == INetProtocol::File )
+                     bSetRelative = true;
++#ifdef __EMSCRIPTEN__
++                // BUG-195 (WASM): the document is read from /tmp/in/, so a relative link of the source arrives here as a file
++                // address under /tmp/. Written relative to the document it is the source's own again. Any other file address
++                // (a drive, another folder, a host) is left whole.
++                if( eBaseProtocol == INetProtocol::File && eTargetProtocol == INetProtocol::File
++                    && aTargetURL.GetMainURL( INetURLObject::DecodeMechanism::NONE ).startsWith( "file:///tmp/" ) )
++                    bSetRelative = true;
++#endif
+ 
+                 OUString aFragment = aTargetURL.GetMark( INetURLObject::DecodeMechanism::NONE /*DecodeMechanism::WithCharset*/ ); //fragment as is,
+                 if( !bSetGoToRMode )
+                 {
+@@ -3874,13 +3882,24 @@
+                     }
+                     OUString aURL = bUnparsedURI ? url :
+                                                    aTargetURL.GetMainURL( bFileSpec ? INetURLObject::DecodeMechanism::WithCharset :
+                                                                                       INetURLObject::DecodeMechanism::NONE );
+-                    aWriter.writeLiteralEncrypt(bSetRelative ? INetURLObject::GetRelURL( m_aContext.BaseURL, aURL,
+-                                                                                        INetURLObject::EncodeMechanism::WasEncoded,
+-                                                                                            bFileSpec ? INetURLObject::DecodeMechanism::WithCharset : INetURLObject::DecodeMechanism::NONE
+-                                                                                            ) :
+-                                                                               aURL , rLink.m_nObject, osl_getThreadTextEncoding() );
++                    OUString aWritten = bSetRelative ? INetURLObject::GetRelURL( m_aContext.BaseURL, aURL,
++                                                                                  INetURLObject::EncodeMechanism::WasEncoded,
++                                                                                  bFileSpec ? INetURLObject::DecodeMechanism::WithCharset : INetURLObject::DecodeMechanism::NONE
++                                                                                  ) :
++                                                       aURL;
++#ifdef __EMSCRIPTEN__
++                    // BUG-195 (WASM): an address of the document's own folder, or of the document itself, comes out empty. `./` before
++                    // the name, so that a name can never read as a scheme.
++                    if( bSetRelative && aWritten.isEmpty() )
++                    {
++                        aWritten = u"./"_ustr;
++                        if( !aTargetURL.hasFinalSlash() )
++                            aWritten += aTargetURL.getName( INetURLObject::LAST_SEGMENT, true, INetURLObject::DecodeMechanism::NONE );
++                    }
++#endif
++                    aWriter.writeLiteralEncrypt( aWritten, rLink.m_nObject, osl_getThreadTextEncoding() );
+                 }
+             }
+             aLine.append( ">>\n" );
+         }
