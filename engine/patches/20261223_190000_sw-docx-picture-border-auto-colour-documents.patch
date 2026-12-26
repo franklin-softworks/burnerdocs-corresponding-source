@@ -1,0 +1,29 @@
+diff --git a/sw/source/filter/ww8/docxsdrexport.cxx b/sw/source/filter/ww8/docxsdrexport.cxx
+index 39fcf34..baafd38 100644
+--- a/sw/source/filter/ww8/docxsdrexport.cxx
++++ b/sw/source/filter/ww8/docxsdrexport.cxx
+@@ -1703,6 +1703,11 @@ void DocxSdrExport::writeDMLEffectLst(const SwFrameFormat& rFrameFormat)
+     OString aShadowDist(OString::number(TwipsToEMU(nShadowDist)));
+     OString aShadowColor = msfilter::util::ConvertColor(aShadowItem.GetColor());
+     OString aShadowAlpha = lcl_TransparencyToDrawingMlAlpha(aShadowItem.GetColor());
++#ifdef __EMSCRIPTEN__
++    // BUG-185 (WASM): as for a picture border, a:srgbClr takes no "auto".
++    if (aShadowItem.GetColor() == COL_AUTO)
++        aShadowColor = "000000"_ostr;
++#endif
+     sal_uInt32 nShadowDir = 0;
+     switch (aShadowItem.GetLocation())
+     {
+@@ -1810,6 +1815,12 @@ void DocxSdrExport::writeBoxItemLine(const SvxBoxItem& rBox)
+ 
+     pFS->startElementNS(XML_a, XML_solidFill);
+     OString sColor(msfilter::util::ConvertColor(pBorderLine->GetColor()));
++#ifdef __EMSCRIPTEN__
++    // BUG-185 (WASM): "auto" is not a colour in DrawingML (a:srgbClr takes six hex digits) and Word does not open
++    // the file. Writer draws an automatic colour black on white paper.
++    if (pBorderLine->GetColor() == COL_AUTO)
++        sColor = "000000"_ostr;
++#endif
+     pFS->singleElementNS(XML_a, XML_srgbClr, XML_val, sColor);
+     pFS->endElementNS(XML_a, XML_solidFill);
+ 
