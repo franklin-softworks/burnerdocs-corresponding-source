@@ -1,0 +1,76 @@
+diff --git a/vcl/source/filter/png/PngImageWriter.cxx b/vcl/source/filter/png/PngImageWriter.cxx
+index 41931fc6b5d9..bf6471d7aedc 100644
+--- a/vcl/source/filter/png/PngImageWriter.cxx
++++ b/vcl/source/filter/png/PngImageWriter.cxx
+@@ -119,6 +119,20 @@ static void writeFctlChunk(std::vector<uint8_t>& aFctlChunk, sal_uInt32 nSequenc
+     aFctlChunk[25] = static_cast<uint8_t>(nBlendOp);
+ }
+ 
++#ifdef __EMSCRIPTEN__
++// WASM (BUG-104): libpng reports a write error (an IHDR over its size limit, out of memory, ...)
++// through png_error(), which longjmp()s to the setjmp() in pngWrite(). In this engine that jump
++// can end as a trap ("memory access out of bounds") or as "[object WebAssembly.Exception]"
++// (BUG-102 measured the same for the reader), and the old handler also freed a WRITE struct with
++// png_destroy_read_struct(). The error handler throws a C++ exception instead; pngWrite() catches
++// it, frees the structs the right way and returns false, as every other failed write does.
++struct PngWriteError
++{
++};
++
++[[noreturn]] static void pngWriteErrorThrows(png_structp, png_const_charp) { throw PngWriteError(); }
++#endif
++
+ static bool pngWrite(SvStream& rStream, const Graphic& rGraphic, int nCompressionLevel,
+                      bool bInterlaced, bool bTranslucent,
+                      const std::vector<PngChunk>& aAdditionalChunks)
+@@ -130,7 +144,13 @@ static bool pngWrite(SvStream& rStream, const Graphic& rGraphic, int nCompressio
+     const bool bIsApng = rGraphic.IsAnimated();
+     Animation aAnimation = bIsApng ? rGraphic.GetAnimation() : Animation();
+ 
+-    png_structp pPng = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
++    png_structp pPng = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr,
++#ifdef __EMSCRIPTEN__
++                                                  pngWriteErrorThrows,
++#else
++                                                  nullptr,
++#endif
++                                                  nullptr);
+ 
+     if (!pPng)
+         return false;
+@@ -172,10 +192,18 @@ static bool pngWrite(SvStream& rStream, const Graphic& rGraphic, int nCompressio
+     {
+         pAccess.reset();
+         pAlphaAccess.reset();
++#ifdef __EMSCRIPTEN__
++        png_destroy_write_struct(&pPng, &pInfo);
++#else
+         png_destroy_read_struct(&pPng, &pInfo, nullptr);
++#endif
+         return false;
+     }
+ 
++#ifdef __EMSCRIPTEN__
++    try
++    {
++#endif
+     // Set our custom stream writer
+     png_set_write_fn(pPng, &rStream, lclWriteStream, nullptr);
+ 
+@@ -444,6 +472,16 @@ static bool pngWrite(SvStream& rStream, const Graphic& rGraphic, int nCompressio
+     }
+ 
+     png_write_end(pPng, pInfo);
++#ifdef __EMSCRIPTEN__
++    }
++    catch (const PngWriteError&)
++    {
++        pAccess.reset();
++        pAlphaAccess.reset();
++        png_destroy_write_struct(&pPng, &pInfo);
++        return false;
++    }
++#endif
+ 
+     png_destroy_write_struct(&pPng, &pInfo);
+ 

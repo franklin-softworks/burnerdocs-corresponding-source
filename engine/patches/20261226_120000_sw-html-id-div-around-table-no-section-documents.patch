@@ -1,0 +1,125 @@
+diff --git a/sw/source/filter/html/htmlsect.cxx b/sw/source/filter/html/htmlsect.cxx
+index e4f9be1..6d9d21c 100644
+--- a/sw/source/filter/html/htmlsect.cxx
++++ b/sw/source/filter/html/htmlsect.cxx
+@@ -332,11 +332,20 @@ void SwHTMLParser::NewDivision( HtmlTokenId nToken )
+         // (column widths stop at a section's end) stays as it was, and is removed once the document is read; the
+         // id stays as a bookmark. A div with a background keeps its section: it paints the block's whole width.
+         bool bUnwrap = false;
+-        if( aHRef.isEmpty() && IsNewDoc()
+-            && (m_xTable || m_pPam->GetPoint()->GetNode().FindTableNode()) )
++        // The same holds for a section around a table (a one-cell wrapper in <div id="..."> lost all but the first
++        // pages). Whether a table follows is not known yet: such a section is only noted, and read as before.
++        bool bMayHoldTable = false;
++        if( aHRef.isEmpty() && IsNewDoc() )
+         {
+             const SvxBrushItem* pBack = aFrameItemSet.GetItemIfSet( RES_BACKGROUND, false );
+-            bUnwrap = !pBack || (pBack->GetColor() == COL_TRANSPARENT && pBack->GetGraphicPos() == GPOS_NONE);
++            const bool bPaintsNothing
++                = !pBack || (pBack->GetColor() == COL_TRANSPARENT && pBack->GetGraphicPos() == GPOS_NONE);
++            const bool bInTable = m_xTable || m_pPam->GetPoint()->GetNode().FindTableNode();
++            bUnwrap = bPaintsNothing && bInTable;
++            // a right-to-left div keeps its section: the section is what mirrors a table's columns
++            const SvxFrameDirectionItem* pDir = aItemSet.GetItemIfSet( RES_FRAMEDIR, false );
++            const bool bLeftToRight = !pDir || pDir->GetValue() == SvxFrameDirection::Horizontal_LR_TB;
++            bMayHoldTable = bPaintsNothing && bLeftToRight && !bInTable && !aId.isEmpty();
+         }
+ #endif
+         if( const SvxFrameDirectionItem* pItem = aItemSet.GetItemIfSet( RES_FRAMEDIR, false ) )
+@@ -352,6 +361,8 @@ void SwHTMLParser::NewDivision( HtmlTokenId nToken )
+ #ifdef __EMSCRIPTEN__
+         if( bUnwrap )
+             m_aSectionsToUnwrap.push_back( aName );
++        if( bMayHoldTable )
++            m_aSectionsAroundTables.emplace_back( aName, aId );
+ #endif
+ 
+         // maybe jump to section
+diff --git a/sw/source/filter/html/swhtml.cxx b/sw/source/filter/html/swhtml.cxx
+index 2b5051c..6b0a19d 100644
+--- a/sw/source/filter/html/swhtml.cxx
++++ b/sw/source/filter/html/swhtml.cxx
+@@ -102,6 +102,7 @@
+ #ifdef __EMSCRIPTEN__
+ #include <docary.hxx>
+ #include <section.hxx>
++#include <map>
+ #endif
+ #include <IDocumentUndoRedo.hxx>
+ #include <IDocumentSettingAccess.hxx>
+@@ -1342,19 +1343,55 @@ void SwHTMLParser::Continue( HtmlTokenId nToken )
+ #ifdef __EMSCRIPTEN__
+         // BUG-193: the tables are built and their columns measured; take the sections of <div id> out of them
+         // (see SwHTMLParser::NewDivision). The content stays, and the id is a bookmark.
+-        if( !m_aSectionsToUnwrap.empty() )
+-        {
+-            const std::set<UIName> aNames( m_aSectionsToUnwrap.begin(), m_aSectionsToUnwrap.end() );
+-            std::vector<SwSectionFormat*> aFormats;
++        if( !m_aSectionsToUnwrap.empty() || !m_aSectionsAroundTables.empty() )
++        {
++            // name -> the id still to be bookmarked (empty: the bookmark was made while reading)
++            std::map<UIName, OUString> aNames;
++            for( const UIName& rName : m_aSectionsToUnwrap )
++                aNames.emplace( rName, OUString() );
++            for( const auto& [rName, rId] : m_aSectionsAroundTables )
++                aNames.emplace( rName, rId );
++            std::vector<std::pair<SwSectionFormat*, OUString>> aFormats;
++            std::vector<SwNodeOffset> aTables; // in node order
++            if( !m_aSectionsAroundTables.empty() )
++            {
++                for( SwNodeOffset n(0); n < m_xDoc->GetNodes().Count(); ++n )
++                    if( m_xDoc->GetNodes()[n]->IsTableNode() )
++                        aTables.push_back( n );
++            }
+             for( SwSectionFormat* pFormat : m_xDoc->GetSections() )
+             {
+                 const SwSection* pSection = pFormat->GetSection();
+-                if( pSection && aNames.count( pSection->GetSectionName() ) )
+-                    aFormats.push_back( pFormat );
++                const SwSectionNode* pSectNd = pFormat->GetSectionNode();
++                if( !pSection || !pSectNd )
++                    continue;
++                const auto it = aNames.find( pSection->GetSectionName() );
++                if( it == aNames.end() )
++                    continue;
++                if( !it->second.isEmpty() )
++                {
++                    const auto itTable = std::upper_bound( aTables.begin(), aTables.end(), pSectNd->GetIndex() );
++                    if( itTable == aTables.end() || *itTable >= pSectNd->EndOfSectionIndex() )
++                        continue;
++                }
++                aFormats.emplace_back( pFormat, it->second );
+             }
+-            for( SwSectionFormat* pFormat : aFormats )
++            for( const auto& [pFormat, rId] : aFormats )
++            {
++                if( !rId.isEmpty() )
++                {
++                    IDocumentMarkAccess* const pMarks = m_xDoc->getIDocumentMarkAccess();
++                    const SwMarkName aMark( rId );
++                    SwNodeIndex aIdx( *pFormat->GetSectionNode() );
++                    SwContentNode* pContent = SwNodes::GoNext( &aIdx );
++                    if( pContent && pMarks->findMark( aMark ) == pMarks->getAllMarksEnd() )
++                        pMarks->makeMark( SwPaM( *pContent, 0 ), aMark, IDocumentMarkAccess::MarkType::BOOKMARK,
++                                          ::sw::mark::InsertMode::New );
++                }
+                 m_xDoc->DelSectionFormat( pFormat );
++            }
+             m_aSectionsToUnwrap.clear();
++            m_aSectionsAroundTables.clear();
+         }
+ #endif
+         if( m_bUpdateDocStat )
+diff --git a/sw/source/filter/html/swhtml.hxx b/sw/source/filter/html/swhtml.hxx
+index 40d7cf9..2a4adef 100644
+--- a/sw/source/filter/html/swhtml.hxx
++++ b/sw/source/filter/html/swhtml.hxx
+@@ -420,6 +420,8 @@ class SwHTMLParser : public SfxHTMLParser, public SvtListener
+     std::vector<HTMLTable*> m_aTables;
+ #ifdef __EMSCRIPTEN__
+     std::vector<UIName> m_aSectionsToUnwrap; // BUG-193: <div id> sections in tables, removed when all is read
++    // BUG-193: <div id> sections outside tables (name, id); removed only if a table turns out to be in them
++    std::vector<std::pair<UIName, OUString>> m_aSectionsAroundTables;
+ #endif
+     std::shared_ptr<HTMLTable> m_xTable; // current "outermost" table
+     SwHTMLForm_Impl* m_pFormImpl;   // current form
