@@ -1,0 +1,49 @@
+diff --git a/sd/source/ui/unoidl/unomodel.cxx b/sd/source/ui/unoidl/unomodel.cxx
+index c422ed38dedb..4c39b8f73b1f 100644
+--- a/sd/source/ui/unoidl/unomodel.cxx
++++ b/sd/source/ui/unoidl/unomodel.cxx
+@@ -17,6 +17,8 @@
+  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
+  */
+ 
++#include <algorithm>
++#include <vector>
+ #include <memory>
+ 
+ #include <com/sun/star/presentation/XPresentation2.hpp>
+@@ -2979,9 +2981,35 @@ uno::Any SAL_CALL SdXImpressDocument::getPropertyValue( const OUString& Property
+                     aSeq.realloc( aSeq.getLength() + nItems*5 + 5 );
+                     auto pSeq = aSeq.getArray();
+ 
++#ifdef __EMSCRIPTEN__
++                    // BUG-80: aSurrogates is an unordered set of item ADDRESSES; the export
++                    // names duplicate fonts ("Arial", "Arial1") in this order, so sort by the
++                    // font's properties (as sw does) for the same bytes on every run.
++                    std::vector<const SvxFontItem*> aFonts;
++                    for (const SfxPoolItem* pItem : aSurrogates)
++                        aFonts.push_back(static_cast<const SvxFontItem *>(pItem));
++                    std::sort(aFonts.begin(), aFonts.end(),
++                    [](const SvxFontItem* pA, const SvxFontItem* pB) -> bool
++                    {
++                        sal_Int32 nRet = pA->GetFamilyName().compareTo(pB->GetFamilyName());
++                        if (nRet != 0)
++                            return nRet < 0;
++                        nRet = pA->GetStyleName().compareTo(pB->GetStyleName());
++                        if (nRet != 0)
++                            return nRet < 0;
++                        if (pA->GetFamily() != pB->GetFamily())
++                            return pA->GetFamily() < pB->GetFamily();
++                        if (pA->GetPitch() != pB->GetPitch())
++                            return pA->GetPitch() < pB->GetPitch();
++                        return pA->GetCharSet() < pB->GetCharSet();
++                    });
++                    for (const SvxFontItem* pFont : aFonts)
++                    {
++#else
+                     for (const SfxPoolItem* pItem : aSurrogates)
+                     {
+                         const SvxFontItem *pFont = static_cast<const SvxFontItem *>(pItem);
++#endif
+ 
+                         pSeq[nSeqIndex++] <<= pFont->GetFamilyName();
+                         pSeq[nSeqIndex++] <<= pFont->GetStyleName();

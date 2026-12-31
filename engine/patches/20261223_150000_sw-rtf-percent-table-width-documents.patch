@@ -1,0 +1,139 @@
+diff --git a/sw/source/filter/ww8/rtfattributeoutput.cxx b/sw/source/filter/ww8/rtfattributeoutput.cxx
+index c942e2d..545548a 100644
+--- a/sw/source/filter/ww8/rtfattributeoutput.cxx
++++ b/sw/source/filter/ww8/rtfattributeoutput.cxx
+@@ -1100,6 +1100,57 @@ void RtfAttributeOutput::TablePositioning(const SwFrameFormat* pFlyFormat)
+     }
+ }
+ 
++#ifdef __EMSCRIPTEN__
++namespace
++{
++// What the cells of a table's first line add up to: the units its cell widths are written in. They
++// need not be those of the table's own width (a table inside a cell keeps a relative one).
++tools::Long lcl_BoxSum(const SwTable& rTable)
++{
++    tools::Long nSum = 0;
++    if (!rTable.GetTabLines().empty())
++        for (const SwTableBox* pBox : rTable.GetTabLines()[0]->GetTabBoxes())
++            nSum += pBox->GetFrameFormat()->GetFrameSize().GetWidth();
++    return nSum;
++}
++
++// The width in twips that a table takes in a document with no layout: its percentage of the page
++// text width, or of the cell that holds it; a table with a fixed width keeps that width.
++tools::Long lcl_TableWidthWithoutLayout(const SwTableNode& rTableNode, tools::Long nTextWidth)
++{
++    tools::Long nAvailable = nTextWidth;
++    const SwStartNode* pParent = rTableNode.StartOfSectionNode();
++    if (pParent && pParent->GetStartNodeType() == SwTableBoxStartNode)
++    {
++        const SwTableNode* pOuter = pParent->FindTableNode();
++        const SwTableBox* pBox
++            = pOuter ? pOuter->GetTable().GetTableBox(pParent->GetIndex()) : nullptr;
++        const tools::Long nOuterSize = pOuter ? lcl_BoxSum(pOuter->GetTable()) : 0;
++        if (pBox && nOuterSize > 0)
++        {
++            const SwFrameFormat* pBoxFormat = pBox->GetFrameFormat();
++            const SvxBoxItem& rPadding = pBoxFormat->GetBox();
++            nAvailable = lcl_TableWidthWithoutLayout(*pOuter, nTextWidth)
++                         * pBoxFormat->GetFrameSize().GetWidth() / nOuterSize;
++            nAvailable -= rPadding.GetDistance(SvxBoxItemLine::LEFT)
++                          + rPadding.GetDistance(SvxBoxItemLine::RIGHT);
++        }
++    }
++
++    const SwFrameFormat* pFormat = rTableNode.GetTable().GetFrameFormat();
++    const SwFormatFrameSize& rSize = pFormat->GetFrameSize();
++    int nPercent = rSize.GetWidthPercent();
++    const sal_Int16 eOrient = pFormat->GetHoriOrient().GetHoriOrient();
++    if (eOrient == text::HoriOrientation::FULL || eOrient == text::HoriOrientation::NONE)
++        nPercent = 100;
++    // A width above USHRT_MAX/2 is a relative one, as in GetTablePageSize().
++    if (nPercent == 0 && rSize.GetWidth() <= USHRT_MAX / 2)
++        return rSize.GetWidth();
++    return nPercent ? nAvailable * nPercent / 100 : nAvailable;
++}
++}
++#endif
++
+ void RtfAttributeOutput::TableDefinition(
+     const ww8::WW8TableNodeInfoInner::Pointer_t& pTableTextNodeInfoInner)
+ {
+@@ -1139,7 +1190,29 @@ void RtfAttributeOutput::TableDefinition(
+     }
+ 
+     // The cell-dependent properties
+-    const double fWidthRatio = m_pTableWrt->GetAbsWidthRatio();
++    double fWidthRatio = m_pTableWrt->GetAbsWidthRatio();
++#ifdef __EMSCRIPTEN__
++    // An HTML import has no layout, so the HTML table layout's column widths stay relative
++    // (65535 = the whole table) and were written as twips: a 100 % table was 45 inches wide.
++    // Scale them to the space the table has.
++    const SwTableNode* pTableNode = pTable->GetTableNode();
++    const tools::Long nBoxSum = pTableNode ? lcl_BoxSum(pTableNode->GetTable()) : 0;
++    if (m_rExport.m_rDoc.GetAllLayouts().empty() && nBoxSum > 0)
++    {
++        const SwPageDesc& rPageDesc = m_rExport.m_pCurrentPageDesc ? *m_rExport.m_pCurrentPageDesc
++                                                                   : m_rExport.m_rDoc.GetPageDesc(0);
++        const SwFrameFormat& rContainer
++            = m_rExport.m_pParentFrame
++                  ? m_rExport.m_pParentFrame->GetFrameFormat()
++                  : rPageDesc.GetMaster();
++        const SvxLRSpaceItem& rLR = rContainer.GetLRSpace();
++        const tools::Long nTextWidth = rContainer.GetFrameSize().GetWidth() - rLR.ResolveLeft({})
++                                       - rLR.ResolveRight({});
++        const tools::Long nWidth = lcl_TableWidthWithoutLayout(*pTableNode, nTextWidth);
++        if (nTextWidth > 0 && nWidth > 0)
++            fWidthRatio = static_cast<double>(nWidth) / nBoxSum;
++    }
++#endif
+     const SwWriteTableRows& aRows = m_pTableWrt->GetRows();
+     sal_uInt32 nRow = pTableTextNodeInfoInner->getRow();
+     if (nRow >= aRows.size())
+@@ -1153,6 +1226,22 @@ void RtfAttributeOutput::TableDefinition(
+     // Not using m_nTableDepth, which is not yet incremented here.
+     sal_uInt32 nCurrentDepth = pTableTextNodeInfoInner->getDepth();
+     m_aCells[nCurrentDepth] = pRow->GetCells().size();
++#ifdef __EMSCRIPTEN__
++    // BUG-181: Word cannot export a document with a column edge beyond 31680 twips (22 inches, its
++    // widest page). A wider row is narrowed to that. In such a row, and in any row of a document with
++    // no layout, the edges also have to rise from left to right. Other rows are written as before.
++    constexpr sal_Int64 nMaxEdge = 31680;
++    const sal_Int64 nLeftEdge = std::clamp<sal_Int64>(pFormat->GetLRSpace().ResolveLeft({}),
++                                                     -nMaxEdge, nMaxEdge / 2);
++    sal_Int64 nRowSum = 0;
++    for (sal_uInt32 i = 0; i < m_aCells[nCurrentDepth]; i++)
++        nRowSum += pRow->GetCells()[i]->GetBox()->GetFrameFormat()->GetFrameSize().GetWidth();
++    const bool bTooWide = nRowSum > 0 && nLeftEdge + nRowSum * fWidthRatio > nMaxEdge;
++    if (bTooWide)
++        fWidthRatio = static_cast<double>(nMaxEdge - nLeftEdge) / nRowSum;
++    const bool bOrderEdges = bTooWide || m_rExport.m_rDoc.GetAllLayouts().empty();
++    sal_Int64 nPreviousEdge = nLeftEdge;
++#endif
+     for (sal_uInt32 i = 0; i < m_aCells[nCurrentDepth]; i++)
+     {
+         const SwWriteTableCell* const pCell = pRow->GetCells()[i].get();
+@@ -1165,8 +1254,22 @@ void RtfAttributeOutput::TableDefinition(
+         // value of nSz is needed.
+         nSz += pCellFormat->GetFrameSize().GetWidth();
+         m_aRowDefs.append(OOO_STRING_SVTOOLS_RTF_CELLX);
++#ifdef __EMSCRIPTEN__
++        sal_Int64 nEdge = static_cast<sal_Int64>(pFormat->GetLRSpace().ResolveLeft({})
++                                                 + rtl::math::round(nSz * fWidthRatio));
++        if (bOrderEdges)
++        {
++            // room is left below the limit for the cells still to come
++            nEdge = std::max<sal_Int64>(
++                std::min<sal_Int64>(nEdge, nMaxEdge - (m_aCells[nCurrentDepth] - 1 - i)),
++                nPreviousEdge + 1);
++            nPreviousEdge = nEdge;
++        }
++        m_aRowDefs.append(static_cast<sal_Int32>(nEdge));
++#else
+         m_aRowDefs.append(static_cast<sal_Int32>(pFormat->GetLRSpace().ResolveLeft({})
+                                                  + rtl::math::round(nSz * fWidthRatio)));
++#endif
+     }
+ }
+ 

@@ -1,0 +1,505 @@
+diff --git a/sw/source/filter/html/htmlsect.cxx b/sw/source/filter/html/htmlsect.cxx
+index 4597baebf081..e4f9be175093 100644
+--- a/sw/source/filter/html/htmlsect.cxx
++++ b/sw/source/filter/html/htmlsect.cxx
+@@ -789,6 +789,9 @@ void SwHTMLParser::InsertFlyFrame( const SfxItemSet& rItemSet,
+         pFlyFormat->SetFormatName( rName );
+ 
+     RegisterFlyFrame( pFlyFormat );
++#ifdef __EMSCRIPTEN__
++    RememberTextFly(pFlyFormat);
++#endif
+ 
+     const SwFormatContent& rFlyContent = pFlyFormat->GetContent();
+     const SwNodeIndex& rFlyCntIdx = *rFlyContent.GetContentIdx();
+diff --git a/sw/source/filter/html/htmltab.cxx b/sw/source/filter/html/htmltab.cxx
+index b01a8c0339bf..25b4d24b6a76 100644
+--- a/sw/source/filter/html/htmltab.cxx
++++ b/sw/source/filter/html/htmltab.cxx
+@@ -3477,6 +3477,9 @@ void SwHTMLParser::BuildTableCell( HTMLTable *pCurTable, bool bReadOptions,
+                                 eAnchorId, m_pPam->GetPoint(), &aFrameSet );
+ 
+                     pTCntxt->SetFrameFormat( pFrameFormat );
++#ifdef __EMSCRIPTEN__
++                    RememberTextFly(pFrameFormat);
++#endif
+                     const SwFormatContent& rFlyContent = pFrameFormat->GetContent();
+                     m_pPam->GetPoint()->Assign( *rFlyContent.GetContentIdx() );
+                     SwNodes::GoNext(m_pPam->GetPoint());
+diff --git a/sw/source/filter/html/swhtml.cxx b/sw/source/filter/html/swhtml.cxx
+index 14dc5cdc214b..2b5051c178f3 100644
+--- a/sw/source/filter/html/swhtml.cxx
++++ b/sw/source/filter/html/swhtml.cxx
+@@ -20,6 +20,7 @@
+ #include <sal/config.h>
+ 
+ #include <algorithm>
++#include <functional>
+ #include <memory>
+ #include <config_java.h>
+ 
+@@ -77,6 +78,21 @@
+ #include <fmtanchr.hxx>
+ #include <fmtsrnd.hxx>
+ #include <fmtfsize.hxx>
++#ifdef __EMSCRIPTEN__
++#include <IDocumentContentOperations.hxx>
++#include <fmtcntnt.hxx>
++#include <fmtflcnt.hxx>
++#include <fmtornt.hxx>
++#include <com/sun/star/text/HoriOrientation.hpp>
++#include <ndhints.hxx>
++#include <ndindex.hxx>
++#include <swtable.hxx>
++#include <txatbase.hxx>
++#include <editeng/boxitem.hxx>
++#include <algorithm>
++#include <functional>
++#include <map>
++#endif
+ #include <fmtclds.hxx>
+ #include <fchrfmt.hxx>
+ #include <fmtinfmt.hxx>
+@@ -510,6 +526,9 @@ SwHTMLParser::~SwHTMLParser()
+         }
+     }
+ 
++#ifdef __EMSCRIPTEN__
++    m_aTextFlys.clear(); // its node indexes must go before the document does (an aborted import)
++#endif
+     delete m_pSttNdIdx;
+ 
+     if( !m_aSetAttrTab.empty() )
+@@ -634,6 +653,393 @@ bool SwHTMLParser::CanRemoveNode(SwNodeOffset nNodeIdx) const
+     return pPrev->IsContentNode() || (pPrev->IsEndNode() && pPrev->StartOfSectionNode()->IsSectionNode());
+ }
+ 
++#ifdef __EMSCRIPTEN__
++// BUG-193: the HTML import puts a floated or positioned block into a text frame. A frame cannot
++// continue on another page: everything below the first page was lost, in every output format.
++// At the end of the import, a frame whose content is taller than a page is taken apart and its
++// content put into the text where the block stood. There is no layout yet, so the height is an
++// estimate. A frame that fits on a page is left as it is.
++namespace
++{
++double lcl_EstimateCharWidth(sal_Unicode c)
++{
++    switch (c)
++    {
++        case 'i': case 'j': case 'l': case 'I': case '.': case ',': case ':': case ';':
++        case '\'': case '|': case '!':
++            return 0.28;
++        case 'f': case 'r': case 't': case '(': case ')': case '[': case ']': case '-': case '/':
++        case ' ':
++            return 0.30;
++        case 'm': case 'w': case 'M': case 'W': case '@': case '%':
++            return 0.89;
++        default:
++            break;
++    }
++    if (c >= 0x2E80)
++        return 1.0;
++    if (c >= 'A' && c <= 'Z')
++        return 0.70;
++    return 0.50;
++}
++
++double lcl_EstimateHeight(SwDoc& rDoc, SwNodeOffset nFrom, SwNodeOffset nTo, tools::Long nWidth);
++
++double lcl_EstimateLines(SwDoc& rDoc, const SwTableLines& rLines, tools::Long nWidth)
++{
++    double fHeight = 0;
++    for (const SwTableLine* pLine : rLines)
++    {
++        sal_Int64 nSum = 0;
++        for (const SwTableBox* pBox : pLine->GetTabBoxes())
++            nSum += pBox->GetFrameFormat()->GetFrameSize().GetWidth();
++        double fLine = pLine->GetFrameFormat()->GetFrameSize().GetHeight();
++        for (const SwTableBox* pBox : pLine->GetTabBoxes())
++        {
++            tools::Long nCell
++                = nSum > 0 ? static_cast<tools::Long>(
++                      sal_Int64(nWidth) * pBox->GetFrameFormat()->GetFrameSize().GetWidth() / nSum)
++                           : nWidth;
++            const SvxBoxItem& rBorder = pBox->GetFrameFormat()->GetBox();
++            nCell -= rBorder.GetDistance(SvxBoxItemLine::LEFT)
++                     + rBorder.GetDistance(SvxBoxItemLine::RIGHT);
++            double fBox = 0;
++            if (const SwStartNode* pStart = pBox->GetSttNd())
++                fBox = lcl_EstimateHeight(rDoc, pStart->GetIndex() + 1, pStart->EndOfSectionIndex(),
++                                          nCell)
++                       / std::max<sal_Int32>(pBox->getRowSpan(), 1);
++            else
++                fBox = lcl_EstimateLines(rDoc, pBox->GetTabLines(), nCell);
++            fLine = std::max(fLine, fBox);
++        }
++        fHeight += fLine;
++    }
++    return fHeight;
++}
++
++// The height of the nodes nFrom up to nTo, set nWidth wide, in twips.
++double lcl_EstimateHeight(SwDoc& rDoc, SwNodeOffset nFrom, SwNodeOffset nTo, tools::Long nWidth)
++{
++    double fHeight = 0;
++    const double fWidth = std::max<tools::Long>(nWidth, 300);
++    for (SwNodeOffset i = nFrom; i < nTo; ++i)
++    {
++        SwNode* pNode = rDoc.GetNodes()[i];
++        if (SwTableNode* pTableNode = pNode->GetTableNode())
++        {
++            // a table with a width of its own is set that wide, not as wide as the frame
++            const SwFormatFrameSize& rTable
++                = pTableNode->GetTable().GetFrameFormat()->GetFrameSize();
++            tools::Long nTable = rTable.GetWidthPercent()
++                                     ? nWidth * rTable.GetWidthPercent() / 100
++                                     : rTable.GetWidth();
++            if (nTable < 600 || nTable > nWidth)
++                nTable = nWidth;
++            fHeight += lcl_EstimateLines(rDoc, pTableNode->GetTable().GetTabLines(), nTable);
++            i = pTableNode->EndOfSectionIndex();
++        }
++        else if (const SwTextNode* pTextNode = pNode->GetTextNode())
++        {
++            const double fFont = pTextNode->GetSwAttrSet().GetSize().GetHeight();
++            const double fText = fFont * 1.15;
++            const OUString& rText = pTextNode->GetText();
++            // a picture that stands in the line is one wide character; a line is as high as its
++            // highest one
++            std::map<sal_Int32, Size> aPictures;
++            if (const SwpHints* pHints = pTextNode->GetpSwpHints())
++            {
++                for (size_t j = 0; j < pHints->Count(); ++j)
++                {
++                    const SwTextAttr* pHint = pHints->Get(j);
++                    if (pHint->Which() == RES_TXTATR_FLYCNT)
++                        if (const SwFrameFormat* pInline = pHint->GetFlyCnt().GetFrameFormat())
++                            aPictures.emplace(pHint->GetStart(),
++                                              pInline->GetFrameSize().GetSize());
++                }
++            }
++            double fLine = 0, fWord = 0, fLineHigh = 0, fWordHigh = 0;
++            const auto endLine = [&]() {
++                fHeight += std::max(fLineHigh, fText);
++                fLine = 0;
++                fLineHigh = 0;
++            };
++            // words wrap as a whole, which is how a narrow column gets long
++            const auto endWord = [&]() {
++                if (fLine > 0 && fLine + fWord > fWidth)
++                    endLine();
++                fLine += fWord;
++                fLineHigh = std::max(fLineHigh, fWordHigh);
++                while (fLine > fWidth) // a word longer than the line breaks inside it
++                {
++                    const double fRest = fLine - fWidth;
++                    endLine();
++                    fLine = fRest;
++                }
++                fWord = 0;
++                fWordHigh = 0;
++            };
++            for (sal_Int32 nChar = 0; nChar < rText.getLength(); ++nChar)
++            {
++                const sal_Unicode c = rText[nChar];
++                const auto itPicture = aPictures.find(nChar);
++                if (itPicture != aPictures.end())
++                {
++                    endWord();
++                    fWord = std::min<double>(itPicture->second.Width(), fWidth);
++                    fWordHigh = itPicture->second.Height();
++                    endWord();
++                }
++                else if (c == '\n')
++                {
++                    endWord();
++                    endLine();
++                }
++                else if (c == ' ' || c == '\t' || c == 0x200B)
++                {
++                    endWord();
++                    if (c != 0x200B)
++                        fLine += lcl_EstimateCharWidth(' ') * fFont;
++                }
++                else if (c >= 0x2E80) // may break before and after
++                {
++                    endWord();
++                    fWord = fFont;
++                    endWord();
++                }
++                else
++                {
++                    fWord += lcl_EstimateCharWidth(c) * fFont;
++                    if (c == '-')
++                        endWord();
++                }
++            }
++            endWord();
++            endLine();
++            const SvxULSpaceItem& rSpace = pTextNode->GetSwAttrSet().GetULSpace();
++            fHeight += rSpace.GetUpper() + rSpace.GetLower();
++        }
++    }
++    return fHeight;
++}
++
++// Left edge and width, in twips from the left edge of the paper, of something nWidth wide that is set into the
++// space aSpace the way eOrient says.
++std::pair<tools::Long, tools::Long> lcl_Set(std::pair<tools::Long, tools::Long> aSpace, tools::Long nWidth,
++                                            sal_Int16 eOrient, tools::Long nLeftMargin)
++{
++    if (eOrient == css::text::HoriOrientation::CENTER)
++        return { aSpace.first + (aSpace.second - nWidth) / 2, nWidth };
++    if (eOrient == css::text::HoriOrientation::RIGHT)
++        return { aSpace.first + aSpace.second - nWidth, nWidth };
++    return { aSpace.first + nLeftMargin, nWidth };
++}
++
++// Where across the paper the text of the node rNode stands, by the widths of the tables, cells and frames around
++// it: left edge and width of the space it is set in. aBody is that space outside all of them.
++std::pair<tools::Long, tools::Long> lcl_Place(const SwNode& rNode, std::pair<tools::Long, tools::Long> aBody,
++                                              int nDepth)
++{
++    if (nDepth > 256)
++        return aBody;
++    // a table starts where the node before its own start node stands
++    if (const SwTableNode* pSelf = rNode.GetTableNode())
++        return lcl_Place(*pSelf->StartOfSectionNode(), aBody, nDepth + 1);
++    const SwTableNode* pTableNode = rNode.FindTableNode();
++    if (!pTableNode)
++    {
++        const SwFrameFormat* pAround = rNode.GetFlyFormat();
++        const SwNode* pAnchor = pAround ? pAround->GetAnchor().GetAnchorNode() : nullptr;
++        if (!pAnchor)
++            return aBody;
++        const auto aSpace = lcl_Place(*pAnchor, aBody, nDepth + 1);
++        const SwFormatFrameSize& rSize = pAround->GetFrameSize();
++        tools::Long nWidth = rSize.GetWidthPercent() ? aSpace.second * rSize.GetWidthPercent() / 100
++                                                     : rSize.GetWidth();
++        if (nWidth <= MINFLY || nWidth > aSpace.second)
++            nWidth = aSpace.second;
++        return lcl_Set(aSpace, nWidth, pAround->GetHoriOrient().GetHoriOrient(), 0);
++    }
++
++    const auto aSpace = lcl_Place(*pTableNode->StartOfSectionNode(), aBody, nDepth + 1);
++    const SwTable& rTable = pTableNode->GetTable();
++    const SwStartNode* pBoxStart = rNode.FindTableBoxStartNode();
++    const SwTableBox* pBox = pBoxStart ? rTable.GetTableBox(pBoxStart->GetIndex()) : nullptr;
++    if (!pBox)
++        return aSpace;
++    const SwFrameFormat& rFormat = *rTable.GetFrameFormat();
++    const SwFormatFrameSize& rSize = rFormat.GetFrameSize();
++    tools::Long nTable
++        = rSize.GetWidthPercent() ? aSpace.second * rSize.GetWidthPercent() / 100 : rSize.GetWidth();
++    if (nTable <= 0)
++        nTable = aSpace.second;
++    const auto aTable = lcl_Set(aSpace, nTable, rFormat.GetHoriOrient().GetHoriOrient(),
++                                rFormat.GetLRSpace().ResolveLeft({}));
++
++    // the boxes to the left of this one, in its line and in the lines around that; all in the table's own units
++    sal_Int64 nBefore = 0, nAll = 0;
++    for (const SwTableBox* pStep = pBox; pStep;)
++    {
++        const SwTableLine* pLine = pStep->GetUpper();
++        bool bBefore = true;
++        sal_Int64 nLine = 0;
++        for (const SwTableBox* pOther : pLine->GetTabBoxes())
++        {
++            bBefore = bBefore && pOther != pStep;
++            const sal_Int64 nOther = pOther->GetFrameFormat()->GetFrameSize().GetWidth();
++            nLine += nOther;
++            if (bBefore)
++                nBefore += nOther;
++        }
++        pStep = pLine->GetUpper();
++        if (!pStep)
++            nAll = nLine;
++    }
++    if (nAll <= 0)
++        return aTable;
++    const SvxBoxItem& rBorder = pBox->GetFrameFormat()->GetBox();
++    const tools::Long nLeft = rBorder.GetDistance(SvxBoxItemLine::LEFT);
++    const tools::Long nRight = rBorder.GetDistance(SvxBoxItemLine::RIGHT);
++    const tools::Long nBox = static_cast<tools::Long>(
++        sal_Int64(nTable) * pBox->GetFrameFormat()->GetFrameSize().GetWidth() / nAll);
++    return { aTable.first + static_cast<tools::Long>(sal_Int64(nTable) * nBefore / nAll) + nLeft,
++             std::max<tools::Long>(nBox - nLeft - nRight, 0) };
++}
++}
++
++void SwHTMLParser::RememberTextFly(SwFrameFormat* pFormat)
++{
++    // the parser stands where the block is in the text: SetAnchorAndAdjustment moved back to
++    // set the anchor and then forward again
++    const SwPosition& rPos = *m_pPam->GetPoint();
++    m_aTextFlys.push_back({ std::make_unique<SwHTMLFrameFormatListener>(pFormat),
++                            std::make_unique<SwNodeIndex>(rPos.GetNode(), SwNodeOffset(-1)),
++                            rPos.GetContentIndex() });
++}
++
++void SwHTMLParser::UnframeTallTextFlys()
++{
++    if (m_aTextFlys.empty())
++        return;
++    const SwPageDesc* pDesc
++        = m_xDoc->getIDocumentStylePoolAccess().GetPageDescFromPool(RES_POOLPAGE_HTML, false);
++    const SwFrameFormat& rPage = pDesc->GetMaster();
++    const SvxLRSpaceItem& rLR = rPage.GetLRSpace();
++    const SvxULSpaceItem& rUL = rPage.GetULSpace();
++    const tools::Long nPageWidth
++        = rPage.GetFrameSize().GetWidth() - rLR.ResolveLeft({}) - rLR.ResolveRight({});
++    const tools::Long nPageHeight
++        = rPage.GetFrameSize().GetHeight() - rUL.GetUpper() - rUL.GetLower();
++    if (nPageWidth <= 0 || nPageHeight <= 0)
++        return;
++
++    // what is inside a frame moves out with that frame: take the innermost ones first, and
++    // blocks of one paragraph from the last to the first
++    std::vector<std::pair<size_t, size_t>> aOrder; // how deep in frames, which
++    for (size_t n = 0; n < m_aTextFlys.size(); ++n)
++    {
++        size_t nDepth = 0;
++        const SwNode* pNode
++            = m_xDoc->GetNodes()[m_aTextFlys[n].pPrevious->GetIndex() + SwNodeOffset(1)];
++        for (const SwFrameFormat* pAround = pNode->GetFlyFormat(); pAround && nDepth < 256;
++             ++nDepth)
++        {
++            const SwNode* pAnchor = pAround->GetAnchor().GetAnchorNode();
++            pAround = pAnchor ? pAnchor->GetFlyFormat() : nullptr;
++        }
++        aOrder.emplace_back(nDepth, n);
++    }
++    std::sort(aOrder.begin(), aOrder.end(), std::greater<>());
++
++    for (const auto& rNext : aOrder)
++    {
++        const TextFly& rFly = m_aTextFlys[rNext.second];
++        SwFrameFormat* pFormat = rFly.xFrame->GetFrameFormat();
++        if (!pFormat || !pFormat->GetContent().GetContentIdx())
++            continue;
++        SwStartNode* pStart = pFormat->GetContent().GetContentIdx()->GetNode().GetStartNode();
++        if (!pStart)
++            continue;
++
++        const SwFormatFrameSize& rSize = pFormat->GetFrameSize();
++        tools::Long nWidth = rSize.GetWidthPercent()
++                                 ? nPageWidth * rSize.GetWidthPercent() / 100
++                                 : std::min(rSize.GetWidth(), nPageWidth);
++        if (nWidth <= MINFLY)
++            nWidth = nPageWidth;
++        // a little under a page counts as too tall: a lost line is worse than a moved block
++        if (lcl_EstimateHeight(*m_xDoc, pStart->GetIndex() + 1, pStart->EndOfSectionIndex(), nWidth)
++            <= 0.95 * nPageHeight)
++            continue;
++        // Old pages have tables wider than the paper. A frame in a cell that is partly off the paper is what keeps
++        // its text readable: in the text, that block would be as wide as the cell. Such a frame is left as it is.
++        const auto aPlace = lcl_Place(*m_xDoc->GetNodes()[rFly.pPrevious->GetIndex() + SwNodeOffset(1)],
++                                      { rLR.ResolveLeft({}), nPageWidth }, 0);
++        if (aPlace.first < 0 || aPlace.first + aPlace.second > rPage.GetFrameSize().GetWidth())
++            continue;
++
++        SwNodeIndex aDest(rFly.pPrevious->GetNode(), SwNodeOffset(1));
++        SwTextNode* pText = aDest.GetNode().GetTextNode();
++        if (rFly.nContent > 0 && pText)
++        {
++            if (rFly.nContent < pText->Len())
++            {
++                // made in the middle of a paragraph: split it there, so the words keep their
++                // order. Which of the two halves keeps the node object varies.
++                const SwPosition aSplit(*pText, rFly.nContent);
++                m_xDoc->getIDocumentContentOperations().SplitNode(aSplit, false);
++                aDest = SwNodeIndex(rFly.pPrevious->GetNode(), SwNodeOffset(2));
++                // one list item stays one item: the second half gets no number of its own
++                SwTextNode* pSecond = aDest.GetNode().GetTextNode();
++                if (pSecond && pSecond->GetNumRule())
++                    pSecond->SetCountedInList(false);
++            }
++            else
++                ++aDest; // made at its end: the block follows the paragraph
++        }
++
++        // Writer may not split the rows around a cell that begins with a table (seen with nested tables: everything
++        // below the page was cut). Where the block begins with a table and lands at the start of a cell, or of a
++        // section in one, an empty paragraph stays in front of it.
++        if (m_xDoc->GetNodes()[pStart->GetIndex() + SwNodeOffset(1)]->IsTableNode())
++        {
++            const SwNode* pBefore = m_xDoc->GetNodes()[aDest.GetIndex() - SwNodeOffset(1)];
++            if (pBefore->IsStartNode() && pBefore->FindTableNode())
++                m_xDoc->GetNodes().MakeTextNode(
++                    aDest.GetNode(),
++                    m_xDoc->getIDocumentStylePoolAccess().GetTextCollFromPool(RES_POOLCOLL_STANDARD, false));
++        }
++
++        const SwNodeOffset nCount = pStart->EndOfSectionIndex() - pStart->GetIndex() - 1;
++        // the frame keeps an empty paragraph: a section left without one is removed by the move itself, and the
++        // frame then points at its neighbour, which DelLayoutFormat would delete (as SwFEShell does for a table)
++        m_xDoc->GetNodes().MakeTextNode(
++            *pStart->EndOfSectionNode(),
++            m_xDoc->getIDocumentStylePoolAccess().GetTextCollFromPool(RES_POOLCOLL_STANDARD, false));
++        SwNodeRange aSource(*pStart, SwNodeOffset(1), *pStart->EndOfSectionNode(), SwNodeOffset(-1));
++        m_xDoc->getIDocumentContentOperations().MoveNodeRange(aSource, aDest.GetNode(),
++                                                              SwMoveFlags::DEFAULT);
++        // frames bound to the one that goes are bound to its first paragraph instead
++        SwContentNode* pFirst = nullptr;
++        for (SwNodeOffset i = aDest.GetIndex() - nCount; !pFirst && i < aDest.GetIndex(); ++i)
++            pFirst = m_xDoc->GetNodes()[i]->GetContentNode();
++        for (sw::SpzFrameFormat* pSpz : *m_xDoc->GetSpzFrameFormats())
++        {
++            const SwFormatAnchor& rAnchor = pSpz->GetAnchor();
++            if (pFirst && rAnchor.GetAnchorId() == RndStdIds::FLY_AT_FLY
++                && rAnchor.GetAnchorNode() == pStart)
++            {
++                SwFormatAnchor aAnchor(rAnchor);
++                aAnchor.SetType(RndStdIds::FLY_AT_PARA);
++                const SwPosition aPos(*pFirst);
++                aAnchor.SetAnchor(&aPos);
++                pSpz->SetFormatAttr(aAnchor);
++            }
++        }
++        m_xDoc->getIDocumentLayoutAccess().DelLayoutFormat(pFormat);
++    }
++}
++#endif
++
+ void SwHTMLParser::Continue( HtmlTokenId nToken )
+ {
+ #ifdef DBG_UTIL
+@@ -926,6 +1332,13 @@ void SwHTMLParser::Continue( HtmlTokenId nToken )
+             }
+         }
+ 
++#ifdef __EMSCRIPTEN__
++        // BUG-193: a frame cannot continue on another page, so what is below the page is lost.
++        // Before the sections of <div id> go: the noted "node before the block" can be a section's start node.
++        if (IsNewDoc())
++            UnframeTallTextFlys();
++        m_aTextFlys.clear();
++#endif
+ #ifdef __EMSCRIPTEN__
+         // BUG-193: the tables are built and their columns measured; take the sections of <div id> out of them
+         // (see SwHTMLParser::NewDivision). The content stays, and the id is a bookmark.
+diff --git a/sw/source/filter/html/swhtml.hxx b/sw/source/filter/html/swhtml.hxx
+index d474c4b0a88b..40d7cf9a8841 100644
+--- a/sw/source/filter/html/swhtml.hxx
++++ b/sw/source/filter/html/swhtml.hxx
+@@ -403,6 +403,20 @@ class SwHTMLParser : public SfxHTMLParser, public SvtListener
+     SwViewShell       *m_pActionViewShell;  // SwViewShell, where StartAction was called
+     SwNodeIndex     *m_pSttNdIdx;
+ 
++#ifdef __EMSCRIPTEN__
++    // BUG-193: the text frames made for floated or positioned blocks, each with the place in the
++    // text flow it was made at (the node before it, and the position in the paragraph after that)
++    struct TextFly
++    {
++        std::unique_ptr<SwHTMLFrameFormatListener> xFrame; // no format once the frame is deleted
++        std::unique_ptr<SwNodeIndex> pPrevious;
++        sal_Int32 nContent;
++    };
++    std::vector<TextFly> m_aTextFlys;
++    void RememberTextFly(SwFrameFormat* pFormat);
++    void UnframeTallTextFlys();
++#endif
++
+     std::vector<HTMLTable*> m_aTables;
+ #ifdef __EMSCRIPTEN__
+     std::vector<UIName> m_aSectionsToUnwrap; // BUG-193: <div id> sections in tables, removed when all is read
