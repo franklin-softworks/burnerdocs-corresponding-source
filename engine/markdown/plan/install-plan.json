@@ -1,0 +1,3130 @@
+{
+ "schema": 1,
+ "units": [
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "directory-1.3.10.0-559b",
+    "dlist-1.0-8ce9620ca50cde3d5eb16951788a9fcd588222eee1277d92f9bdeb71825ee55a",
+    "filepath-1.5.4.0-34ca",
+    "transformers-0.6.1.2-2bb6",
+    "transformers-compat-0.8-2f159cba5905734e8351b223958fd5b7066971ebee6d220aadd538a4d797d990"
+   ],
+   "id": "Glob-0.10.2-f6be7b33d76fc549265e4b69cd0f432706d0fcb51f70fa4faedaa3c0110e97c4",
+   "licence": "BSD3",
+   "name": "Glob",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "6af672ac8427d35cbd42d64142dc288feab266f0be92dae3c696e8860d8173c0",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.10.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "binary-0.8.9.3-b226",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "deepseq-1.5.1.0-c476",
+    "mtl-2.3.1-ff1f",
+    "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+    "transformers-0.6.1.2-2bb6",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322",
+    "zlib-0.7.1.1-d059d508ba09be58877c4b8a49d2680b639e593640548890e83b92d855711cd8"
+   ],
+   "id": "JuicyPixels-3.3.10-587868ff4f9f4865305643edc4dde06de6efb57f6fb4b4f1d92ceafa5966a60c",
+   "licence": "BSD3",
+   "name": "JuicyPixels",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "9e255e036b30964a5ec374dca372d0610bcefa5630e1de845f2b2569cc01028a",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "3.3.10"
+  },
+  {
+   "depends": [
+    "JuicyPixels-3.3.10-587868ff4f9f4865305643edc4dde06de6efb57f6fb4b4f1d92ceafa5966a60c",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0"
+   ],
+   "id": "JuicyPixels-3.3.10-e-toPng-88beb61d17e5409ec5d3a33ce033c38efa0c61450de0daaaa17c05d381b18a56",
+   "licence": "BSD3",
+   "name": "JuicyPixels",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "9e255e036b30964a5ec374dca372d0610bcefa5630e1de845f2b2569cc01028a",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "3.3.10"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "ghc-prim-0.13.1-0ba7",
+    "template-haskell-2.24.0.0-6df5"
+   ],
+   "id": "OneTuple-0.4.3-5b2ea48b43e1a377a2771d2004faf140cdb2cf7585e874248b6308b7f76faf2c",
+   "licence": "BSD3",
+   "name": "OneTuple",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "643d1f48e63480ac6d03a8f0ab5976d66527c9b42b1fca81d1bf373d10099c6b",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.4.3"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476"
+   ],
+   "id": "Only-0.1-1387ec9e0e8aa8cadb194cc5896c980b2ffbbbfeff3f131f2b48f2c1df3fb4a9",
+   "licence": "BSD3",
+   "name": "Only",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "ab7aa193e8c257d3bda6b0b3c1cbcf74cdaa85ab08cb20c2dd62ba248c1ab265",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "deepseq-1.5.1.0-c476",
+    "random-1.3.1-3e573bf281d50753308cca54508bcf9725e51c1fda866a224ff50f279550a1ad",
+    "splitmix-0.1.3.2-ec2072996c1cd398f66daa9393a238c31c6dd40e93361337cf283d16e9acd68b",
+    "template-haskell-2.24.0.0-6df5",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "QuickCheck-2.18.0.0-022adaf83d002c1fe6566463e3bfed896e2e63f0a5ad5bdbaa0e7684e780a856",
+   "licence": "BSD3",
+   "name": "QuickCheck",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "fd8462ad3b1c3bb90465ec581356cf5214673c1015d73f28f2e7a3df179bbc55",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.18.0.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "stm-2.5.3.1-3353",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "StateVar-1.2.2-0309d5265ace219749c90d19749b5ab217820acd9a2042fc35e37ea81a6187d8",
+   "licence": "BSD3",
+   "name": "StateVar",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "5e4b39da395656a59827b0280508aafdc70335798b50e5d6fd52596026251825",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.2.2"
+  },
+  {
+   "depends": [
+    "OneTuple-0.4.3-5b2ea48b43e1a377a2771d2004faf140cdb2cf7585e874248b6308b7f76faf2c",
+    "QuickCheck-2.18.0.0-022adaf83d002c1fe6566463e3bfed896e2e63f0a5ad5bdbaa0e7684e780a856",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "character-ps-0.1-2ac193987bdd97ce89837835c860e57221d6bffc089f8f4df53359259fe3d6b0",
+    "containers-0.8-dded",
+    "data-fix-0.3.4-82da370c6cb45c13cda06b234e5e28213dc50551ea9a21bd15e945df2e42a1e3",
+    "deepseq-1.5.1.0-c476",
+    "dlist-1.0-8ce9620ca50cde3d5eb16951788a9fcd588222eee1277d92f9bdeb71825ee55a",
+    "exceptions-0.10.11-73c9",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "indexed-traversable-0.1.5-7061858ece4bff2a4d178b528fddb8cc04d8618fd475ca7c1e46f1145c765298",
+    "integer-conversion-0.1.1-e31161c2976d3b85907fa9f93e06a6df3684b701d0a840f8cb2fdb85089d8343",
+    "integer-logarithms-1.0.5-e90f4a7af5b2885707d335cf5d10944b543e53ca040e151319130f504f2b0c77",
+    "network-uri-2.6.4.2-e6e88d4fd2470b3f7fba62551f8d675c98d8400e7ee19faa9767a718517722b0",
+    "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+    "scientific-0.3.10.0-a69859ee1b85f490245c2bf7e82de62b8377ff82125c49f171f641717e18abbe",
+    "semialign-1.4-7bc35d05947dba4fdb6230323f8a098cacd1189cc896f8893b8a61a3d494917d",
+    "strict-0.5.1-94da113e9c1b170098fb5fd397d7d9684c706eb11d4b2f1085ba7b9d63563f84",
+    "tagged-0.8.11-c2ceb7237c8058d086edd402a3a10399c14602f2fb932735893cf7b32d99d4d8",
+    "template-haskell-2.24.0.0-6df5",
+    "text-2.1.3-5dd0",
+    "text-iso8601-0.2.0.0-ffed45db2e7921fb95d41287bd5cb827cd378bccf5d5b4f79f11156caf1dd1b6",
+    "text-short-0.1.6.1-d1f4f81fce4ed50d3cf0b238c08e03738c828885f21d4872420bfb99fdecd6ba",
+    "th-abstraction-0.7.2.0-6d827743519b98903a8dee44d5a67514f940375aaafee8ce82636a8eceb23b6d",
+    "these-1.2.1-4f8d7e23066a1fd3f20555fbcd6924891c460c4bbde9fdb29bc0d372094367c5",
+    "time-1.15-a0fc",
+    "time-compat-1.9.9-91b651c221c34e801be8debdb8b6968cda54c3b6d49dc17a7a2b3b283fa2f89e",
+    "unordered-containers-0.2.21.1-1cc45afea5bd4c8885d62b5e2ff85c17f77bdb6ccce7d90188283c44ed8ad6f1",
+    "uuid-types-1.0.6.1-68b1b91423f356f96ad45660dcdce013b27d39cd849dfdb949578f1abd290e3b",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322",
+    "witherable-0.5-4a4b04533b774204a72cd06f08b28ab617701223655698e5e14efc0a76de2ce7"
+   ],
+   "id": "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+   "licence": "BSD-3-Clause",
+   "name": "aeson",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "8ad42c9c10f64d51534a61feb5021cdd647999b5a7cbe14f03c5bb91f6ef8353",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.3.3.0"
+  },
+  {
+   "depends": [
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "base-4.22.0.0-699e",
+    "base-compat-0.15.0-7a1c680137387c4b850bd8b1c98c404569df685612b423a813dc961895bc306c",
+    "bytestring-0.12.2.0-21c0",
+    "scientific-0.3.10.0-a69859ee1b85f490245c2bf7e82de62b8377ff82125c49f171f641717e18abbe",
+    "text-2.1.3-5dd0",
+    "unordered-containers-0.2.21.1-1cc45afea5bd4c8885d62b5e2ff85c17f77bdb6ccce7d90188283c44ed8ad6f1",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322"
+   ],
+   "id": "aeson-pretty-0.8.11-4ab9f33812e9a842ae88d5f7ddea23c1a408c0d3b3145e4ac339752081750134",
+   "licence": "BSD3",
+   "name": "aeson-pretty",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "d25ce5aa8e447d64dce5b721dfc3f9563ab534cb4388e959645bcf03e23b156e",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.8.11"
+  },
+  {
+   "depends": [
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "aeson-pretty-0.8.11-4ab9f33812e9a842ae88d5f7ddea23c1a408c0d3b3145e4ac339752081750134",
+    "attoparsec-0.14.4-06588faf22d66389c190c795f77920448ce935e65ae1d1c86a09b1935124d8b2",
+    "attoparsec-aeson-2.2.2.0-98f93eca24e5e4d0510c3802390c5025386899d55592ae651faa24de94b7259a",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "cmdargs-0.10.22-87197a6cd418ee25d2bb02a2f4e789182603ba0afe2ea04b0326edb8fa06f2c5"
+   ],
+   "id": "aeson-pretty-0.8.11-e-aeson-pretty-bcc26a61eb3893703cb2d39b04b5aac36651452264365bd1f96f6c0a34504bda",
+   "licence": "BSD3",
+   "name": "aeson-pretty",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "d25ce5aa8e447d64dce5b721dfc3f9563ab534cb4388e959645bcf03e23b156e",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.8.11"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "directory-1.3.10.0-559b"
+   ],
+   "id": "alex-3.5.4.2-e-alex-897392d176714e145f859852d889a7507d38aac492a5e56c1c604685360b839f",
+   "licence": "BSD3",
+   "name": "alex",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "df481dc960e2c59a30395f7335031fd4ef8773b8a42894a4f2320e00ff474418",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "3.5.4.2"
+  },
+  {
+   "depends": [
+    "ansi-terminal-types-1.1.3-17310c700dec358a3aa3356d0c0f3d872d4b41c65e4151dd4d84e22d15cd8964",
+    "base-4.22.0.0-699e",
+    "colour-2.3.7-c8b8a71878a81c285e5bd159859fbbb2655bcfc06158524473dcfb40288e84b8"
+   ],
+   "id": "ansi-terminal-1.1.5-9d325df277fc354994de57e6b585b3ebe17f0a3c73aadc029d4702b05b8898c5",
+   "licence": "BSD3",
+   "name": "ansi-terminal",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "9cf083cef2e2ba88a425f132c8a82bfa931eb4b0c38232b2017f8fcea2e23073",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.1.5"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "colour-2.3.7-c8b8a71878a81c285e5bd159859fbbb2655bcfc06158524473dcfb40288e84b8"
+   ],
+   "id": "ansi-terminal-types-1.1.3-17310c700dec358a3aa3356d0c0f3d872d4b41c65e4151dd4d84e22d15cd8964",
+   "licence": "BSD3",
+   "name": "ansi-terminal-types",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "9fc9ce2157f1889bd99a4d22c9f1c64589590be0f797c3efe71c8fa17a11a689",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.1.3"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e"
+   ],
+   "id": "array-0.5.8.0-7d44",
+   "name": "array",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "0.5.8.0"
+  },
+  {
+   "depends": [
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "filepath-1.5.4.0-34ca",
+    "mtl-2.3.1-ff1f",
+    "tagsoup-0.14.8-3a6c152e0e56263d95f8f3d483f3794e1d8bcd4d3157039c3088b738cd711d48",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "asciidoc-0.1.1.1-10a96c1552c09ae1e962c5d899f1cbf17c7606ae4b8c1cdbd50589b98434fd27",
+   "licence": "BSD-3-Clause",
+   "name": "asciidoc",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "53fa47116cb76b02499d36da1056d1d7f8f1ec7d36f8b4a1fa170a087fe02b90",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.1.1"
+  },
+  {
+   "depends": [
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "asciidoc-0.1.1.1-10a96c1552c09ae1e962c5d899f1cbf17c7606ae4b8c1cdbd50589b98434fd27",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "mtl-2.3.1-ff1f",
+    "optparse-applicative-0.19.0.0-2cf903df3ed259eefae1030033e0b5d72bef6dc062d91b6691b646681a52479a",
+    "pretty-show-1.10-df7e8eea8b4a43c7d02a82570e66ec0a5820cf00bd2808be827ac9623b42bc92",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "asciidoc-0.1.1.1-e-hasciidoc-4621cf618cd088927c43db6c508976f31b83505fae423c0c5bf27bab03b61865",
+   "licence": "BSD-3-Clause",
+   "name": "asciidoc",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "53fa47116cb76b02499d36da1056d1d7f8f1ec7d36f8b4a1fa170a087fe02b90",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.1.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e"
+   ],
+   "id": "assoc-1.1.1-126650b37a40c332bbf49028b1e39bab5cc10b86f2f7a4ef61c13f45fbb9454c",
+   "licence": "BSD-3-Clause",
+   "name": "assoc",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "231149b7fef09f5dd95af51228615e3b296dbd0faadeca053e0644a4b13b0ff6",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.1.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "stm-2.5.3.1-3353",
+    "unordered-containers-0.2.21.1-1cc45afea5bd4c8885d62b5e2ff85c17f77bdb6ccce7d90188283c44ed8ad6f1"
+   ],
+   "id": "async-2.2.6-d56a090343633198e26d8bbd7aa52e1295606d66dbe87733d54cb272feb56e78",
+   "licence": "BSD3",
+   "name": "async",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "148571bc188003101241da6c49131d07324e63a88ed283a84def2e9694599619",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.2.6"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "attoparsec-0.14.4-l-attoparsec-internal-1836466609773e1a87791d8502178f37ce1a5c51cd79554bd7fe83d08e1c1509",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "deepseq-1.5.1.0-c476",
+    "ghc-prim-0.13.1-0ba7",
+    "scientific-0.3.10.0-a69859ee1b85f490245c2bf7e82de62b8377ff82125c49f171f641717e18abbe",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "attoparsec-0.14.4-06588faf22d66389c190c795f77920448ce935e65ae1d1c86a09b1935124d8b2",
+   "licence": "BSD3",
+   "name": "attoparsec",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "3f337fe58624565de12426f607c23e60c7b09c86b4e3adfc827ca188c9979e6c",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.14.4"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "attoparsec-0.14.4-l-attoparsec-internal-1836466609773e1a87791d8502178f37ce1a5c51cd79554bd7fe83d08e1c1509",
+   "licence": "BSD3",
+   "name": "attoparsec",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "3f337fe58624565de12426f607c23e60c7b09c86b4e3adfc827ca188c9979e6c",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.14.4"
+  },
+  {
+   "depends": [
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "attoparsec-0.14.4-06588faf22d66389c190c795f77920448ce935e65ae1d1c86a09b1935124d8b2",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "character-ps-0.1-2ac193987bdd97ce89837835c860e57221d6bffc089f8f4df53359259fe3d6b0",
+    "integer-conversion-0.1.1-e31161c2976d3b85907fa9f93e06a6df3684b701d0a840f8cb2fdb85089d8343",
+    "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+    "scientific-0.3.10.0-a69859ee1b85f490245c2bf7e82de62b8377ff82125c49f171f641717e18abbe",
+    "text-2.1.3-5dd0",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322"
+   ],
+   "id": "attoparsec-aeson-2.2.2.0-98f93eca24e5e4d0510c3802390c5025386899d55592ae651faa24de94b7259a",
+   "licence": "unknown",
+   "name": "attoparsec-aeson",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "fe9b2c23a16fe1ff8f41c329940cccc80aca7ac6a9ea314f7a77cf142d8f9edd",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.2.2.0"
+  },
+  {
+   "depends": [
+    "ghc-internal-9.1401.0-3bc5",
+    "ghc-prim-0.13.1-0ba7"
+   ],
+   "id": "base-4.22.0.0-699e",
+   "name": "base",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "4.22.0.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "ghc-prim-0.13.1-0ba7"
+   ],
+   "id": "base-compat-0.15.0-7a1c680137387c4b850bd8b1c98c404569df685612b423a813dc961895bc306c",
+   "licence": "MIT",
+   "name": "base-compat",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "59aa49d7779a20a808924690583653c2bdfb0e54b5162df80df5a81632824531",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.15.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e"
+   ],
+   "id": "base-orphans-0.9.4-6fc14967645bd9389210039508f218dc673589598d0dd922c5e328ae7d96a082",
+   "licence": "MIT",
+   "name": "base-orphans",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "08cc283a31350f7bd28b2a5d31af693ee337f2593d3e7222999b72dd4954c72b",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.9.4"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+    "text-2.1.3-5dd0",
+    "text-short-0.1.6.1-d1f4f81fce4ed50d3cf0b238c08e03738c828885f21d4872420bfb99fdecd6ba"
+   ],
+   "id": "base16-2.0-707203d46d1f03d3d05d5244c77d7e156ab5b0d6f82f2500b901e8c29b7f4fd8",
+   "licence": "BSD-3-Clause",
+   "name": "base16",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "862cd4a904063e22801abb2bd0aa5aa70306feaa1bbe0d59e225929993c2aa93",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0"
+   ],
+   "id": "base16-bytestring-1.0.2.0-3fc0cc4c582419abbe0c1866fb5306a3bff38d51331f84aa5c4bc10921c80e75",
+   "licence": "BSD3",
+   "name": "base16-bytestring",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "1d5a91143ef0e22157536093ec8e59d226a68220ec89378d5dcaeea86472c784",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.0.2.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0"
+   ],
+   "id": "base64-bytestring-1.2.1.0-7f983751c76f7cf8309e0420a9e518d9bcbdf871feaa246f2251d358256e2a03",
+   "licence": "BSD3",
+   "name": "base64-bytestring",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "fbf8ed30edde271eb605352021431d8f1b055f95a56af31fe2eacf6bdfdc49c9",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.2.1.0"
+  },
+  {
+   "depends": [
+    "assoc-1.1.1-126650b37a40c332bbf49028b1e39bab5cc10b86f2f7a4ef61c13f45fbb9454c",
+    "base-4.22.0.0-699e",
+    "comonad-5.0.10-320092a4a5d27045ac602056a2627f12028a635bc601ff4c4a46e45a0ba15133",
+    "containers-0.8-dded",
+    "tagged-0.8.11-c2ceb7237c8058d086edd402a3a10399c14602f2fb932735893cf7b32d99d4d8",
+    "template-haskell-2.24.0.0-6df5",
+    "th-abstraction-0.7.2.0-6d827743519b98903a8dee44d5a67514f940375aaafee8ce82636a8eceb23b6d"
+   ],
+   "id": "bifunctors-5.6.3-d0aa0be09c6f7f89a48424e95bb3e73cf61109d98950ed46d22a3e4bc5219598",
+   "licence": "BSD3",
+   "name": "bifunctors",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "ad7a357f022f4c780c505040d73f1c06a4fd697b4a0bab6123bbd73b55d8115c",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "5.6.3"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded"
+   ],
+   "id": "binary-0.8.9.3-b226",
+   "name": "binary",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "0.8.9.3"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "ghc-bignum-1.4-8965",
+    "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322"
+   ],
+   "id": "bitvec-1.1.6.0-f934a7e11b316406a089501d9760d20957e6b4b670c01f374768c94b3f6c0b46",
+   "licence": "BSD3",
+   "name": "bitvec",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "1a42d33ce341973f4e4f3f0e10d00760056a0aca0e2a57180994bf2ac26c4e2b",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.1.6.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "blaze-builder-0.4.4.1-df2556ebfd3cab3e978823d8132aafcb0e34aa1406f9a85a8b0ba6bc97562e9e",
+   "licence": "BSD3",
+   "name": "blaze-builder",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "971d360428ac97af9a4e55e4f2c23649f6cedc0ce5d6e94d520e663f33ea5113",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.4.4.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "blaze-builder-0.4.4.1-df2556ebfd3cab3e978823d8132aafcb0e34aa1406f9a85a8b0ba6bc97562e9e",
+    "blaze-markup-0.8.3.0-067f77c7add791747f7292d95b296d72ab8f68de89f2e71b3d20859f3d9f52b3",
+    "bytestring-0.12.2.0-21c0",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "blaze-html-0.9.2.0-602f5ba8733a25a5c1f26251fa0c553c6f6070b2f551eb61aeea6d23b7977612",
+   "licence": "BSD3",
+   "name": "blaze-html",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "65542ef39f7644a3d76afcadeb976d3e334c6947516b7313fcb59165cea1608f",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.9.2.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "blaze-builder-0.4.4.1-df2556ebfd3cab3e978823d8132aafcb0e34aa1406f9a85a8b0ba6bc97562e9e",
+    "bytestring-0.12.2.0-21c0",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "blaze-markup-0.8.3.0-067f77c7add791747f7292d95b296d72ab8f68de89f2e71b3d20859f3d9f52b3",
+   "licence": "BSD3",
+   "name": "blaze-markup",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "8606ac8b4a1f7f8f1bbc0770b2752e9b6f88ccc9fbdcbb33aa20577d0e5930e8",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.8.3.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476",
+    "ghc-prim-0.13.1-0ba7",
+    "template-haskell-2.24.0.0-6df5"
+   ],
+   "id": "bytestring-0.12.2.0-21c0",
+   "name": "bytestring",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "0.12.2.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "template-haskell-2.24.0.0-6df5",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "case-insensitive-1.2.2.0-67e3e650baade9caac99a032e78584abc96aab6f708b80c71af42a8700182757",
+   "licence": "BSD-3-Clause",
+   "name": "case-insensitive",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "54125d4bfa3199730787e050dde8ee5e0e2e28a07f67adcae89f72f3f5d132cc",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.2.2.0"
+  },
+  {
+   "depends": [
+    "Only-0.1-1387ec9e0e8aa8cadb194cc5896c980b2ffbbbfeff3f131f2b48f2c1df3fb4a9",
+    "array-0.5.8.0-7d44",
+    "attoparsec-0.14.4-06588faf22d66389c190c795f77920448ce935e65ae1d1c86a09b1935124d8b2",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "deepseq-1.5.1.0-c476",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "scientific-0.3.10.0-a69859ee1b85f490245c2bf7e82de62b8377ff82125c49f171f641717e18abbe",
+    "text-2.1.3-5dd0",
+    "text-short-0.1.6.1-d1f4f81fce4ed50d3cf0b238c08e03738c828885f21d4872420bfb99fdecd6ba",
+    "unordered-containers-0.2.21.1-1cc45afea5bd4c8885d62b5e2ff85c17f77bdb6ccce7d90188283c44ed8ad6f1",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322"
+   ],
+   "id": "cassava-0.5.4.1-213a05c9e8ca38c03a5a6918ac8806ce1aa0581a641b11555f6f2c52b3686443",
+   "licence": "BSD3",
+   "name": "cassava",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "d40636f530737a99c0282084322230d04d6e1b445e779a0d0a5005f6285a495f",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.5.4.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e"
+   ],
+   "id": "character-ps-0.1-2ac193987bdd97ce89837835c860e57221d6bffc089f8f4df53359259fe3d6b0",
+   "licence": "BSD-3-Clause",
+   "name": "character-ps",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "22de71fde38b236d3e9168a832b5e1e75d1fb4f4028667bdf747b3b4c8c1529c",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1"
+  },
+  {
+   "depends": [
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "attoparsec-0.14.4-06588faf22d66389c190c795f77920448ce935e65ae1d1c86a09b1935124d8b2",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "case-insensitive-1.2.2.0-67e3e650baade9caac99a032e78584abc96aab6f708b80c71af42a8700182757",
+    "containers-0.8-dded",
+    "data-default-0.8.0.2-e21796302fee194a5668d277e8a2e97abca5d95d8c0c440d6a1a0a7480cdc849",
+    "file-embed-0.0.16.0-8b055658de2e98f03d22d2fd3b475d5186d6a90f715385cb7cec0a2d258b10e0",
+    "filepath-1.5.4.0-34ca",
+    "pandoc-types-1.23.1.2-1d2e754de990744148fbe740fb73195896318c7ce3033e56fbdcaef8a94d3037",
+    "safe-0.3.21-354de9009591aa2c65f407ead03f7606e1ebf656b4864ead41e3271cdd7eaab8",
+    "scientific-0.3.10.0-a69859ee1b85f490245c2bf7e82de62b8377ff82125c49f171f641717e18abbe",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6",
+    "unicode-collation-0.1.3.7-88072e5ce7140edc97420a7877467f83960a97af34e985cc4e99338f05fa0d21",
+    "uniplate-1.6.13-9c58fd8deccd9b08be36b8adeee77b847ffc7d86bedc4b0f867dce790885f741",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322",
+    "xml-conduit-1.10.1.0-def47ac33bd3d3300d04bfeedbaa890106d961d693d344141e3abd3ed1ddab64"
+   ],
+   "id": "citeproc-0.13.0.1-26386a6a076b31eed89c5a25b78064a04f726977e9dcb488d051ca79cc2335ae",
+   "licence": "BSD-2-Clause",
+   "name": "citeproc",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "662d2fda9380b5a158211aa0c7aa55a9f516b9d2ad7adc93ce2c7042d43b4df6",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.13.0.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "filepath-1.5.4.0-34ca",
+    "process-1.6.26.1-b26e",
+    "template-haskell-2.24.0.0-6df5",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "cmdargs-0.10.22-87197a6cd418ee25d2bb02a2f4e789182603ba0afe2ea04b0326edb8fa06f2c5",
+   "licence": "unknown",
+   "name": "cmdargs",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "b8b12e7f8795cf13037bb062d453b86c788eae62558586f59e9419aabe6e9bef",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.10.22"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e"
+   ],
+   "id": "colour-2.3.7-c8b8a71878a81c285e5bd159859fbbb2655bcfc06158524473dcfb40288e84b8",
+   "licence": "MIT",
+   "name": "colour",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "1f3b1055675abe4e3362800cc9bf7ab9b92dfdf21a1f6c82b252611270be9680",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.3.7"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "parsec-3.1.18.0-ad87",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6",
+    "unicode-data-0.8.0-2ee4f50aa29dd8658be130d3a2894537b323a93e5b5b3794e8e8e174e8abca36",
+    "unicode-transforms-0.4.0.1-b1fa3d223ea6864009c707b3b58bad4df955f2c94bd4c224d15af9363faaa3f2"
+   ],
+   "id": "commonmark-0.3.2-d4405825b83c48b8610765c97b29e86913b47e7dc1137650c0b5a84845a88a2f",
+   "licence": "BSD-3-Clause",
+   "name": "commonmark",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "ba4232bdbb529d6869d9eef3100ee8f2252254b79a983c560744c305c9d20e60",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.3.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "commonmark-0.3.2-d4405825b83c48b8610765c97b29e86913b47e7dc1137650c0b5a84845a88a2f",
+    "containers-0.8-dded",
+    "emojis-0.1.6-9057fc7228ea0ce776a392545c1cc2091dd29f89e85b6791b7a0da41bd2073d9",
+    "filepath-1.5.4.0-34ca",
+    "network-uri-2.6.4.2-e6e88d4fd2470b3f7fba62551f8d675c98d8400e7ee19faa9767a718517722b0",
+    "parsec-3.1.18.0-ad87",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "commonmark-extensions-0.2.8-a96d095e9fdb877119cb7a500f9f06808af01f6e3263298dd0252c7cf6a41e52",
+   "licence": "BSD3",
+   "name": "commonmark-extensions",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "df949d0942dbc133724c38e4035ef77e29a4db679313ce08773e46a534a7d940",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.2.8"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "commonmark-0.3.2-d4405825b83c48b8610765c97b29e86913b47e7dc1137650c0b5a84845a88a2f",
+    "commonmark-extensions-0.2.8-a96d095e9fdb877119cb7a500f9f06808af01f6e3263298dd0252c7cf6a41e52",
+    "pandoc-types-1.23.1.2-1d2e754de990744148fbe740fb73195896318c7ce3033e56fbdcaef8a94d3037",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "commonmark-pandoc-0.3.0.2-aada58af0bbde675c5d4f0e279cfca8ffa84692627e6af184868579941edfb1f",
+   "licence": "BSD3",
+   "name": "commonmark-pandoc",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "2e8af1fc299e08833c6db2d4daec013173946fcad8d32efd83acd6ae97bcbf2b",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.3.0.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "distributive-0.6.3-444384f07b7bd2a58a94e637da197c8f2fe3e94ca5285c49ccfff2bf42d1c1f9",
+    "indexed-traversable-0.1.5-7061858ece4bff2a4d178b528fddb8cc04d8618fd475ca7c1e46f1145c765298",
+    "tagged-0.8.11-c2ceb7237c8058d086edd402a3a10399c14602f2fb932735893cf7b32d99d4d8",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "comonad-5.0.10-320092a4a5d27045ac602056a2627f12028a635bc601ff4c4a46e45a0ba15133",
+   "licence": "BSD3",
+   "name": "comonad",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "e9739df2bf5944958062a4ea73bde3bf35c0879cee0944edf7f05bebf993f9c1",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "5.0.10"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "directory-1.3.10.0-559b",
+    "exceptions-0.10.11-73c9",
+    "filepath-1.5.4.0-34ca",
+    "mono-traversable-1.0.21.0-73cabca4e7184df4fb255b5530385f16446cdcbaf5b69a0deb5c5d685c7a6e8a",
+    "mtl-2.3.1-ff1f",
+    "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+    "resourcet-1.3.0-7189d3e4497dc748afae77fd9998eba55f5264434a48a6b7b497a7fd5e9002fd",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6",
+    "unix-2.8.8.0-b536",
+    "unliftio-core-0.2.1.0-280387400575020cdb3eb4fbdcacfca4e6fe948189dc1ee562ef6f0d764a7916",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322"
+   ],
+   "id": "conduit-1.3.6.1-c1c72c03f6bd2308689c5c33fba09072c3363e223116868c3e1c09381ebc2874",
+   "licence": "MIT",
+   "name": "conduit",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "69902af03ea7e4cb982fa83da42afe36973b62d0a52ea140ae5362e52854ba3f",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.3.6.1"
+  },
+  {
+   "depends": [
+    "async-2.2.6-d56a090343633198e26d8bbd7aa52e1295606d66dbe87733d54cb272feb56e78",
+    "attoparsec-0.14.4-06588faf22d66389c190c795f77920448ce935e65ae1d1c86a09b1935124d8b2",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "conduit-1.3.6.1-c1c72c03f6bd2308689c5c33fba09072c3363e223116868c3e1c09381ebc2874",
+    "directory-1.3.10.0-559b",
+    "filepath-1.5.4.0-34ca",
+    "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+    "process-1.6.26.1-b26e",
+    "resourcet-1.3.0-7189d3e4497dc748afae77fd9998eba55f5264434a48a6b7b497a7fd5e9002fd",
+    "stm-2.5.3.1-3353",
+    "streaming-commons-0.2.3.1-c8577931e0c7f7e44a3356283410d34d9086cc511e5b0edd72688e8f30ef69ed",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6",
+    "typed-process-0.2.13.0-953f75e93bf164cf9b4acdaa3c2cbc6f1bfce4f20381fda8eb53f4facdd73342",
+    "unliftio-core-0.2.1.0-280387400575020cdb3eb4fbdcacfca4e6fe948189dc1ee562ef6f0d764a7916"
+   ],
+   "id": "conduit-extra-1.3.8-0f9ae6462524d23552fd35eb2c44368a7931c5b6b2af51e2fe10a2dbfbc86ab3",
+   "location": "https://github.com/snoyberg/conduit.git",
+   "name": "conduit-extra",
+   "src": "source-repo",
+   "subdir": "conduit-extra",
+   "tag": "6b98f070fea09a3bf0a5d0897a2e27e3aa91c8fe",
+   "type": "configured",
+   "version": "1.3.8"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476",
+    "template-haskell-2.24.0.0-6df5"
+   ],
+   "id": "containers-0.8-dded",
+   "name": "containers",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "0.8"
+  },
+  {
+   "depends": [
+    "StateVar-1.2.2-0309d5265ace219749c90d19749b5ab217820acd9a2042fc35e37ea81a6187d8",
+    "base-4.22.0.0-699e",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "contravariant-1.5.6-3533959fb434ce559dc0f53eb70a16f81aaa1b34afdfff7e9998cb8117b568d1",
+   "licence": "BSD3",
+   "name": "contravariant",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "65f3260354ee5fd1f2c7ffc54cff99d22b794c254f053734979ad37820e6efe3",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.5.6"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "base16-2.0-707203d46d1f03d3d05d5244c77d7e156ab5b0d6f82f2500b901e8c29b7f4fd8",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "integer-gmp-1.1-4a47",
+    "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+    "ram-0.21.1-412ab30c8fa5644075dc7069f8a7ec9cc254f0ff08eee9a0f5f617b84811f43e",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "crypton-1.1.5-3160433f64350cfa330c6db105157307fd315461af4051a451fb454f2ae60296",
+   "licence": "BSD3",
+   "name": "crypton",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "bcff846a537429eaa3d64c1ea888c2dfb24805cb3ad9ce6c57b1ae0f39462394",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.1.5"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded"
+   ],
+   "id": "data-default-0.8.0.2-e21796302fee194a5668d277e8a2e97abca5d95d8c0c440d6a1a0a7480cdc849",
+   "licence": "BSD-3-Clause",
+   "name": "data-default",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "fa7d5de70ccef7381a7f17cd64948de1c24b620de13e1cd55c36c26949870799",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.8.0.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b"
+   ],
+   "id": "data-fix-0.3.4-82da370c6cb45c13cda06b234e5e28213dc50551ea9a21bd15e945df2e42a1e3",
+   "licence": "BSD-3-Clause",
+   "name": "data-fix",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "8df052d18c047ab9e9200536a8799b5af3997ebecbbb091a7384b6be8416ab37",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.3.4"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "ghc-prim-0.13.1-0ba7"
+   ],
+   "id": "deepseq-1.5.1.0-c476",
+   "name": "deepseq",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "1.5.1.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "zlib-0.7.1.1-d059d508ba09be58877c4b8a49d2680b639e593640548890e83b92d855711cd8"
+   ],
+   "id": "digest-0.0.2.1-fb5369c15c3c0c22749b26e4087e6c238f7cae08a4dcadf7de1d794765a712be",
+   "licence": "BSD-2-Clause",
+   "name": "digest",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "cbf87b02e01f97dfe6d2d7f08065826cf552c8e8467ea990ed0d2f502e0a6498",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.0.2.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "file-io-0.1.5-0dcb",
+    "filepath-1.5.4.0-34ca",
+    "os-string-2.0.8-5e58",
+    "time-1.15-a0fc",
+    "unix-2.8.8.0-b536"
+   ],
+   "id": "directory-1.3.10.0-559b",
+   "name": "directory",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "1.3.10.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "tagged-0.8.11-c2ceb7237c8058d086edd402a3a10399c14602f2fb932735893cf7b32d99d4d8",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "distributive-0.6.3-444384f07b7bd2a58a94e637da197c8f2fe3e94ca5285c49ccfff2bf42d1c1f9",
+   "licence": "BSD3",
+   "name": "distributive",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "aeeb028a23db9f9b073e24a6bd766b79b9d58c2b407b06bf33296c27e9264baa",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.6.3"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "djot-0.1.4.3-e769cfad4ff644550e97d003edf010510e21cf0b491936394c990656f411b5f8",
+    "doclayout-0.5.0.3-ecc634297e3b8bd8665ee7936208dd60a31566372b6d31ab9af28f123c013831",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "djot-0.1.4.3-e-djoths-62627f619d6b7bb9d63351def1e78b95e91b624d978a3da24fe3cf6f0f354572",
+   "licence": "MIT",
+   "name": "djot",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "4754c269d6b3c31b4dc3e88aa6d719d40876707681983825f952956a73e538d7",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.4.3"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "doclayout-0.5.0.3-ecc634297e3b8bd8665ee7936208dd60a31566372b6d31ab9af28f123c013831",
+    "mtl-2.3.1-ff1f",
+    "template-haskell-2.24.0.0-6df5",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "djot-0.1.4.3-e769cfad4ff644550e97d003edf010510e21cf0b491936394c990656f411b5f8",
+   "licence": "MIT",
+   "name": "djot",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "4754c269d6b3c31b4dc3e88aa6d719d40876707681983825f952956a73e538d7",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.4.3"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476"
+   ],
+   "id": "dlist-1.0-8ce9620ca50cde3d5eb16951788a9fcd588222eee1277d92f9bdeb71825ee55a",
+   "licence": "BSD3",
+   "name": "dlist",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "173d637328bb173fcc365f30d29ff4a94292a1e0e5558aeb3dfc11de81510115",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "emojis-0.1.6-9057fc7228ea0ce776a392545c1cc2091dd29f89e85b6791b7a0da41bd2073d9",
+    "mtl-2.3.1-ff1f",
+    "safe-0.3.21-354de9009591aa2c65f407ead03f7606e1ebf656b4864ead41e3271cdd7eaab8",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "doclayout-0.5.0.3-ecc634297e3b8bd8665ee7936208dd60a31566372b6d31ab9af28f123c013831",
+   "licence": "BSD3",
+   "name": "doclayout",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "52dfe6278173e4464f4ae6fbafdf18576336a8d8f2b5a51aac95d318537d48e9",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.5.0.3"
+  },
+  {
+   "depends": [
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "doclayout-0.5.0.3-ecc634297e3b8bd8665ee7936208dd60a31566372b6d31ab9af28f123c013831",
+    "filepath-1.5.4.0-34ca",
+    "mtl-2.3.1-ff1f",
+    "parsec-3.1.18.0-ad87",
+    "safe-0.3.21-354de9009591aa2c65f407ead03f7606e1ebf656b4864ead41e3271cdd7eaab8",
+    "scientific-0.3.10.0-a69859ee1b85f490245c2bf7e82de62b8377ff82125c49f171f641717e18abbe",
+    "text-2.1.3-5dd0",
+    "text-conversions-0.3.1.1-c0d1839315434076585d267043f39cbdfdfcc28b5d5d993551c99c7ddd35efaf",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322"
+   ],
+   "id": "doctemplates-0.11.1-287db7325d78d117a3235ecfa2a8a660c78a655871f472664009d010f5cff7ac",
+   "licence": "BSD3",
+   "name": "doctemplates",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "b74faa9e2670c1518d4a23b5c3759992387371e82973f123f892fa6140a1cc70",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.11.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "emojis-0.1.6-9057fc7228ea0ce776a392545c1cc2091dd29f89e85b6791b7a0da41bd2073d9",
+   "licence": "BSD3",
+   "name": "emojis",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "8276ce47974cd0dcad1855a6e1e78350c6af00fd89136060762d61b68c0bf265",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.6"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "mtl-2.3.1-ff1f",
+    "stm-2.5.3.1-3353",
+    "template-haskell-2.24.0.0-6df5",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "exceptions-0.10.11-73c9",
+   "name": "exceptions",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "0.10.11"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "directory-1.3.10.0-559b",
+    "filepath-1.5.4.0-34ca",
+    "template-haskell-2.24.0.0-6df5"
+   ],
+   "id": "file-embed-0.0.16.0-8b055658de2e98f03d22d2fd3b475d5186d6a90f715385cb7cec0a2d258b10e0",
+   "licence": "BSD2",
+   "name": "file-embed",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "5f18672eff936355557cdd163905451205d7ee22742edac313dd27cf42a3f415",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.0.16.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "filepath-1.5.4.0-34ca",
+    "os-string-2.0.8-5e58",
+    "unix-2.8.8.0-b536"
+   ],
+   "id": "file-io-0.1.5-0dcb",
+   "name": "file-io",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "0.1.5"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "exceptions-0.10.11-73c9",
+    "os-string-2.0.8-5e58",
+    "template-haskell-2.24.0.0-6df5"
+   ],
+   "id": "filepath-1.5.4.0-34ca",
+   "name": "filepath",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "1.5.4.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "ghc-internal-9.1401.0-3bc5"
+   ],
+   "id": "ghc-bignum-1.4-8965",
+   "name": "ghc-bignum",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "1.4"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "ghc-internal-9.1401.0-3bc5",
+    "pretty-1.1.3.6-a8e9"
+   ],
+   "id": "ghc-boot-th-9.14.1.20251219-a634",
+   "name": "ghc-boot-th",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "9.14.1.20251219"
+  },
+  {
+   "depends": [
+    "rts-1.0.3"
+   ],
+   "id": "ghc-internal-9.1401.0-3bc5",
+   "name": "ghc-internal",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "9.1401.0"
+  },
+  {
+   "depends": [
+    "ghc-internal-9.1401.0-3bc5"
+   ],
+   "id": "ghc-prim-0.13.1-0ba7",
+   "name": "ghc-prim",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "0.13.1"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "doclayout-0.5.0.3-ecc634297e3b8bd8665ee7936208dd60a31566372b6d31ab9af28f123c013831",
+    "parsec-3.1.18.0-ad87",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "gridtables-0.1.1.1-b311be038b527be874cb423d41f38cd75738a9f5b860112036a9b149a3c55991",
+   "licence": "MIT",
+   "name": "gridtables",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "e93c9823e98b882dde82037e68029c519cd8efb4c604c53b3e1496777b2d5233",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.1.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "parsec-3.1.18.0-ad87",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "haddock-library-1.11.0-61fc",
+   "name": "haddock-library",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "1.11.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "happy-lib-2.2-1c8fab2d006c02e04abd9cca8c56d9b9feeca7d191aec28073807ff72d55511b"
+   ],
+   "id": "happy-2.2-e-happy-948daeee7f5d66118af0fdb8673f112faf8dbcdca97c63ade4645094af89a77e",
+   "licence": "BSD2",
+   "name": "happy",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "2e9345c99a61bc29b5a1b9d5c1ea791cbea219499a4c01ed71f33c3af34a5eb0",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.2"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "happy-lib-2.2-l-backend-glr-4fc6ddcb9fb678921af97bc7220cfe0cc279f4e6a33e66b53e0eec96394e390b",
+    "happy-lib-2.2-l-backend-lalr-263e69b3060b62e8bf22bcadec8ba7d9e3c0c9e6e7265b0c97d7ba36936a5c9b",
+    "happy-lib-2.2-l-frontend-a0e6a99e05cf0ec60404453b1f8bc2687ad7c357b9d81f322e28712be0148316",
+    "happy-lib-2.2-l-grammar-d43b606cd639cecfa1a31b1252a42a6672cb3071d18dea55e5faeaf8f0c05125",
+    "happy-lib-2.2-l-tabular-3bdff8179cb5818d5a7973ea36bb2c4d6958aeb700d3ab85612cbfb6066d2600",
+    "mtl-2.3.1-ff1f",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "happy-lib-2.2-1c8fab2d006c02e04abd9cca8c56d9b9feeca7d191aec28073807ff72d55511b",
+   "licence": "BSD-2-Clause",
+   "name": "happy-lib",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "d2e0662b12b52008787c380b94acd4f6ed0a0af04bb0d433ed8c4ac00f1e3003",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.2"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "happy-lib-2.2-l-grammar-d43b606cd639cecfa1a31b1252a42a6672cb3071d18dea55e5faeaf8f0c05125",
+    "happy-lib-2.2-l-tabular-3bdff8179cb5818d5a7973ea36bb2c4d6958aeb700d3ab85612cbfb6066d2600"
+   ],
+   "id": "happy-lib-2.2-l-backend-glr-4fc6ddcb9fb678921af97bc7220cfe0cc279f4e6a33e66b53e0eec96394e390b",
+   "licence": "BSD-2-Clause",
+   "name": "happy-lib",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "d2e0662b12b52008787c380b94acd4f6ed0a0af04bb0d433ed8c4ac00f1e3003",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.2"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "happy-lib-2.2-l-grammar-d43b606cd639cecfa1a31b1252a42a6672cb3071d18dea55e5faeaf8f0c05125",
+    "happy-lib-2.2-l-tabular-3bdff8179cb5818d5a7973ea36bb2c4d6958aeb700d3ab85612cbfb6066d2600"
+   ],
+   "id": "happy-lib-2.2-l-backend-lalr-263e69b3060b62e8bf22bcadec8ba7d9e3c0c9e6e7265b0c97d7ba36936a5c9b",
+   "licence": "BSD-2-Clause",
+   "name": "happy-lib",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "d2e0662b12b52008787c380b94acd4f6ed0a0af04bb0d433ed8c4ac00f1e3003",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.2"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "happy-lib-2.2-l-grammar-d43b606cd639cecfa1a31b1252a42a6672cb3071d18dea55e5faeaf8f0c05125",
+    "mtl-2.3.1-ff1f",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "happy-lib-2.2-l-frontend-a0e6a99e05cf0ec60404453b1f8bc2687ad7c357b9d81f322e28712be0148316",
+   "licence": "BSD-2-Clause",
+   "name": "happy-lib",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "d2e0662b12b52008787c380b94acd4f6ed0a0af04bb0d433ed8c4ac00f1e3003",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.2"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e"
+   ],
+   "id": "happy-lib-2.2-l-grammar-d43b606cd639cecfa1a31b1252a42a6672cb3071d18dea55e5faeaf8f0c05125",
+   "licence": "BSD-2-Clause",
+   "name": "happy-lib",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "d2e0662b12b52008787c380b94acd4f6ed0a0af04bb0d433ed8c4ac00f1e3003",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.2"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "happy-lib-2.2-l-grammar-d43b606cd639cecfa1a31b1252a42a6672cb3071d18dea55e5faeaf8f0c05125"
+   ],
+   "id": "happy-lib-2.2-l-tabular-3bdff8179cb5818d5a7973ea36bb2c4d6958aeb700d3ab85612cbfb6066d2600",
+   "licence": "BSD-2-Clause",
+   "name": "happy-lib",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "d2e0662b12b52008787c380b94acd4f6ed0a0af04bb0d433ed8c4ac00f1e3003",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "deepseq-1.5.1.0-c476",
+    "filepath-1.5.4.0-34ca",
+    "os-string-2.0.8-5e58",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+   "licence": "BSD-3-Clause",
+   "name": "hashable",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "ed0b7c10ce92c9ffe45420dadc38c6d39db486ff3633ff13567cc9f75f79b112",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.5.1.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e"
+   ],
+   "id": "haskell-lexer-1.2.1-0f0ee4f31c12ef537b20ba122ff3b2af0c175f9d215b15931a093b1ad8559e3d",
+   "licence": "MIT",
+   "name": "haskell-lexer",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "9d76e1528106b1b32e6e465264e39381ca4b450b72a4b5331e7e5127640a1a41",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.2.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "directory-1.3.10.0-559b",
+    "filepath-1.5.4.0-34ca",
+    "process-1.6.26.1-b26e"
+   ],
+   "id": "hsc2hs-0.68.10-e-hsc2hs-b84f2bf83523916c9afccfe2f4b0140d61d4c24104ee141fe47b480a4517a3a9",
+   "licence": "BSD3",
+   "name": "hsc2hs",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "6f4e34d788fe2ca7091ee0a10307ee8a7c060a1ba890f2bffad16a7d4d5cef76",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.68.10"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "case-insensitive-1.2.2.0-67e3e650baade9caac99a032e78584abc96aab6f708b80c71af42a8700182757",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "http-types-0.12.6-2c936a3ffd36dc6042bedcd8a70559e80c46035582e8389e91338eb9e4aff3b4",
+   "licence": "BSD-3-Clause",
+   "name": "http-types",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "b688042acb4e53f1f5efed26056cf1fdc3ae5dc6b85cfbe321edffc3079c106c",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.12.6"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "indexed-traversable-0.1.5-7061858ece4bff2a4d178b528fddb8cc04d8618fd475ca7c1e46f1145c765298",
+   "licence": "BSD2",
+   "name": "indexed-traversable",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "6423597d3528ac66c54beaab9f5408429c0a29b8cb98c45a1645f255aef7fef0",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.5"
+  },
+  {
+   "depends": [
+    "OneTuple-0.4.3-5b2ea48b43e1a377a2771d2004faf140cdb2cf7585e874248b6308b7f76faf2c",
+    "base-4.22.0.0-699e",
+    "indexed-traversable-0.1.5-7061858ece4bff2a4d178b528fddb8cc04d8618fd475ca7c1e46f1145c765298",
+    "tagged-0.8.11-c2ceb7237c8058d086edd402a3a10399c14602f2fb932735893cf7b32d99d4d8",
+    "unordered-containers-0.2.21.1-1cc45afea5bd4c8885d62b5e2ff85c17f77bdb6ccce7d90188283c44ed8ad6f1",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322"
+   ],
+   "id": "indexed-traversable-instances-0.1.2.1-7a079d1999a8e3c6c995448f0f36c88ef12d3a6a0bc212a27012ee9bb0d32ead",
+   "licence": "BSD2",
+   "name": "indexed-traversable-instances",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "e69d41f23a95463c2e03aee03374a4f489c72f7bf235be251499c4cca9411fec",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.2.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "integer-conversion-0.1.1-e31161c2976d3b85907fa9f93e06a6df3684b701d0a840f8cb2fdb85089d8343",
+   "licence": "BSD-3-Clause",
+   "name": "integer-conversion",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "c18164a048073310f6353ebc64c9037b52a4b8299963ce05e027bcf60e22155a",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "ghc-internal-9.1401.0-3bc5",
+    "ghc-prim-0.13.1-0ba7"
+   ],
+   "id": "integer-gmp-1.1-4a47",
+   "name": "integer-gmp",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "1.1"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e"
+   ],
+   "id": "integer-logarithms-1.0.5-e90f4a7af5b2885707d335cf5d10944b543e53ca040e151319130f504f2b0c77",
+   "licence": "MIT",
+   "name": "integer-logarithms",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "66dff6f1f778fe1ec689139fe125cd4e6a95643734c651c891eafa2c50669459",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.0.5"
+  },
+  {
+   "depends": [
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "base-4.22.0.0-699e",
+    "base64-bytestring-1.2.1.0-7f983751c76f7cf8309e0420a9e518d9bcbdf871feaa246f2251d358256e2a03",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "text-2.1.3-5dd0",
+    "unordered-containers-0.2.21.1-1cc45afea5bd4c8885d62b5e2ff85c17f77bdb6ccce7d90188283c44ed8ad6f1"
+   ],
+   "id": "ipynb-0.2-a3fb4b6a9147c31983cbd95484de34667fac9af3ee0fbd3ef5c410d7e6379db1",
+   "licence": "BSD3",
+   "name": "ipynb",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "9a743d74e95ccccfadca4a734f44c7b3e2a5b838da3f9044231590d7355191c7",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "mtl-2.3.1-ff1f",
+    "parsec-3.1.18.0-ad87",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "jira-wiki-markup-1.5.1-845b59dfe4703456c7085bf6e62019e7c03bb21a0211b2ffcbbf3021c43b9907",
+   "licence": "MIT",
+   "name": "jira-wiki-markup",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "9ca23d369c3ccf1b3ffb209dda8e6288a5f5901fb8235113825fa48d3ae8e520",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.5.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "jira-wiki-markup-1.5.1-845b59dfe4703456c7085bf6e62019e7c03bb21a0211b2ffcbbf3021c43b9907",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "jira-wiki-markup-1.5.1-e-jira-wiki-markup-7384b5b00aa3bbd2a94f69013eb3ffdb6b925599fc7d3382baad3fe31723de2f",
+   "licence": "MIT",
+   "name": "jira-wiki-markup",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "9ca23d369c3ccf1b3ffb209dda8e6288a5f5901fb8235113825fa48d3ae8e520",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.5.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "conduit-1.3.6.1-c1c72c03f6bd2308689c5c33fba09072c3363e223116868c3e1c09381ebc2874",
+    "libyaml-clib-0.2.5-3a44b83ea673a2e33e61c8ee7050817f50b5db46c87f506968fbc6b4abcbd8df",
+    "resourcet-1.3.0-7189d3e4497dc748afae77fd9998eba55f5264434a48a6b7b497a7fd5e9002fd"
+   ],
+   "id": "libyaml-0.1.4-0b94582a332c9c246398c21239e603bdb2d3ad6651d023ad37f7f4b530830297",
+   "licence": "BSD3",
+   "name": "libyaml",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "d6297ec9b1ebb4e4b580a4357d840d08a6f53e13a10c0c53ee74b973bba6fa13",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.4"
+  },
+  {
+   "depends": [],
+   "id": "libyaml-clib-0.2.5-3a44b83ea673a2e33e61c8ee7050817f50b5db46c87f506968fbc6b4abcbd8df",
+   "licence": "MIT",
+   "name": "libyaml-clib",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "04526bc54e5fcf471c2bd22854e6b519e162a6e3d654e866cd8862103c725149",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.2.5"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "mime-types-0.1.2.2-3f78aa74e3ad9208b1aad6e64db810db952498c8755c621129b3e4f14b5fdd20",
+   "licence": "MIT",
+   "name": "mime-types",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "e56e474778d72c387039d3514b52a9af3485f4abe31e62096f381485af494940",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.2.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "split-0.2.5.1-ddcbc1b7445ba545051fd3cb1dc5e84727e8b0f393942ac3b6a6e795d30eb612",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6",
+    "unordered-containers-0.2.21.1-1cc45afea5bd4c8885d62b5e2ff85c17f77bdb6ccce7d90188283c44ed8ad6f1",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322",
+    "vector-algorithms-0.9.1.1-1767db355c173f3042203472181275ec9bd54417557c4ff522c39022e647455b"
+   ],
+   "id": "mono-traversable-1.0.21.0-73cabca4e7184df4fb255b5530385f16446cdcbaf5b69a0deb5c5d685c7a6e8a",
+   "licence": "MIT",
+   "name": "mono-traversable",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "4dd93ea334c0169500402f07aa39c98dbb7bffe55dc63fdf228da2cc22c7c5cd",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.0.21.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "mtl-2.3.1-ff1f",
+   "name": "mtl",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "2.3.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476",
+    "parsec-3.1.18.0-ad87",
+    "template-haskell-2.24.0.0-6df5",
+    "th-compat-0.1.7-654be122c0cc29f56f88efe9d1e43f5536b2a814c5d13adc63248912fe882b59"
+   ],
+   "id": "network-uri-2.6.4.2-e6e88d4fd2470b3f7fba62551f8d675c98d8400e7ee19faa9767a718517722b0",
+   "licence": "BSD3",
+   "name": "network-uri",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "9c188973126e893250b881f20e8811dca06c223c23402b06f7a1f2e995797228",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.6.4.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "prettyprinter-1.7.2-a911cb3defe8a636ce0d544371557590b7792266605e4fcba475227045075665",
+    "prettyprinter-ansi-terminal-1.1.4-851bb610a61cff60b29eca236c7e7e136d2c2c7496c9311501909f8326256761",
+    "process-1.6.26.1-b26e",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "optparse-applicative-0.19.0.0-2cf903df3ed259eefae1030033e0b5d72bef6dc062d91b6691b646681a52479a",
+   "licence": "unknown",
+   "name": "optparse-applicative",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "cf16aeefd821730c7738447fa7c6b7ada7ca1c9cc25400d64ef283294d345871",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.19.0.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b"
+   ],
+   "id": "ordered-containers-0.2.5-cabbf01e46629cda5491d84ebe7e3faf187fa7699bd41579a84308e8ed725109",
+   "licence": "BSD3",
+   "name": "ordered-containers",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "0cee183e7cb5b009318aeaef52ec9eeed46b95f25f44bd22650aa728b14059fe",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.2.5"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "exceptions-0.10.11-73c9",
+    "template-haskell-2.24.0.0-6df5"
+   ],
+   "id": "os-string-2.0.8-5e58",
+   "name": "os-string",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "2.0.8"
+  },
+  {
+   "depends": [
+    "Glob-0.10.2-f6be7b33d76fc549265e4b69cd0f432706d0fcb51f70fa4faedaa3c0110e97c4",
+    "JuicyPixels-3.3.10-587868ff4f9f4865305643edc4dde06de6efb57f6fb4b4f1d92ceafa5966a60c",
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "aeson-pretty-0.8.11-4ab9f33812e9a842ae88d5f7ddea23c1a408c0d3b3145e4ac339752081750134",
+    "array-0.5.8.0-7d44",
+    "asciidoc-0.1.1.1-10a96c1552c09ae1e962c5d899f1cbf17c7606ae4b8c1cdbd50589b98434fd27",
+    "attoparsec-0.14.4-06588faf22d66389c190c795f77920448ce935e65ae1d1c86a09b1935124d8b2",
+    "base-4.22.0.0-699e",
+    "base64-bytestring-1.2.1.0-7f983751c76f7cf8309e0420a9e518d9bcbdf871feaa246f2251d358256e2a03",
+    "binary-0.8.9.3-b226",
+    "blaze-html-0.9.2.0-602f5ba8733a25a5c1f26251fa0c553c6f6070b2f551eb61aeea6d23b7977612",
+    "blaze-markup-0.8.3.0-067f77c7add791747f7292d95b296d72ab8f68de89f2e71b3d20859f3d9f52b3",
+    "bytestring-0.12.2.0-21c0",
+    "case-insensitive-1.2.2.0-67e3e650baade9caac99a032e78584abc96aab6f708b80c71af42a8700182757",
+    "citeproc-0.13.0.1-26386a6a076b31eed89c5a25b78064a04f726977e9dcb488d051ca79cc2335ae",
+    "commonmark-0.3.2-d4405825b83c48b8610765c97b29e86913b47e7dc1137650c0b5a84845a88a2f",
+    "commonmark-extensions-0.2.8-a96d095e9fdb877119cb7a500f9f06808af01f6e3263298dd0252c7cf6a41e52",
+    "commonmark-pandoc-0.3.0.2-aada58af0bbde675c5d4f0e279cfca8ffa84692627e6af184868579941edfb1f",
+    "containers-0.8-dded",
+    "crypton-1.1.5-3160433f64350cfa330c6db105157307fd315461af4051a451fb454f2ae60296",
+    "data-default-0.8.0.2-e21796302fee194a5668d277e8a2e97abca5d95d8c0c440d6a1a0a7480cdc849",
+    "deepseq-1.5.1.0-c476",
+    "directory-1.3.10.0-559b",
+    "djot-0.1.4.3-e769cfad4ff644550e97d003edf010510e21cf0b491936394c990656f411b5f8",
+    "doclayout-0.5.0.3-ecc634297e3b8bd8665ee7936208dd60a31566372b6d31ab9af28f123c013831",
+    "doctemplates-0.11.1-287db7325d78d117a3235ecfa2a8a660c78a655871f472664009d010f5cff7ac",
+    "emojis-0.1.6-9057fc7228ea0ce776a392545c1cc2091dd29f89e85b6791b7a0da41bd2073d9",
+    "exceptions-0.10.11-73c9",
+    "file-embed-0.0.16.0-8b055658de2e98f03d22d2fd3b475d5186d6a90f715385cb7cec0a2d258b10e0",
+    "filepath-1.5.4.0-34ca",
+    "gridtables-0.1.1.1-b311be038b527be874cb423d41f38cd75738a9f5b860112036a9b149a3c55991",
+    "haddock-library-1.11.0-61fc",
+    "http-types-0.12.6-2c936a3ffd36dc6042bedcd8a70559e80c46035582e8389e91338eb9e4aff3b4",
+    "ipynb-0.2-a3fb4b6a9147c31983cbd95484de34667fac9af3ee0fbd3ef5c410d7e6379db1",
+    "jira-wiki-markup-1.5.1-845b59dfe4703456c7085bf6e62019e7c03bb21a0211b2ffcbbf3021c43b9907",
+    "libyaml-0.1.4-0b94582a332c9c246398c21239e603bdb2d3ad6651d023ad37f7f4b530830297",
+    "mime-types-0.1.2.2-3f78aa74e3ad9208b1aad6e64db810db952498c8755c621129b3e4f14b5fdd20",
+    "mtl-2.3.1-ff1f",
+    "network-uri-2.6.4.2-e6e88d4fd2470b3f7fba62551f8d675c98d8400e7ee19faa9767a718517722b0",
+    "pandoc-3.10-inplace-xml-light",
+    "pandoc-types-1.23.1.2-1d2e754de990744148fbe740fb73195896318c7ce3033e56fbdcaef8a94d3037",
+    "parsec-3.1.18.0-ad87",
+    "pretty-1.1.3.6-a8e9",
+    "pretty-show-1.10-df7e8eea8b4a43c7d02a82570e66ec0a5820cf00bd2808be827ac9623b42bc92",
+    "process-1.6.26.1-b26e",
+    "random-1.3.1-3e573bf281d50753308cca54508bcf9725e51c1fda866a224ff50f279550a1ad",
+    "safe-0.3.21-354de9009591aa2c65f407ead03f7606e1ebf656b4864ead41e3271cdd7eaab8",
+    "scientific-0.3.10.0-a69859ee1b85f490245c2bf7e82de62b8377ff82125c49f171f641717e18abbe",
+    "skylighting-0.14.7-3911fcfcedf252bea69ac1a6672828118614442e9af1b49b827adf6395f6833a",
+    "skylighting-core-0.14.7-607538d53f4fcf9ea09cd49a59e2f293fa216e2d7891e58369640d8f86f7985d",
+    "split-0.2.5.1-ddcbc1b7445ba545051fd3cb1dc5e84727e8b0f393942ac3b6a6e795d30eb612",
+    "syb-0.7.4-0e7f779fa3a29a7c667816536f845804e34d497a2d81b2a1a10d8f9b55de32dc",
+    "tagsoup-0.14.8-3a6c152e0e56263d95f8f3d483f3794e1d8bcd4d3157039c3088b738cd711d48",
+    "temporary-1.3-bea3d0785ea99d3c13c427b65babf80f15eb7556e76df08ad581948fe36d48d8",
+    "texmath-0.13.1.2-aa2cc6cb192241eb15d385154f64cb57630d2c705bda3a2f1a4125d79f495205",
+    "text-2.1.3-5dd0",
+    "text-conversions-0.3.1.1-c0d1839315434076585d267043f39cbdfdfcc28b5d5d993551c99c7ddd35efaf",
+    "time-1.15-a0fc",
+    "typst-0.10-ebf03c6a590aa55d1f5e889c1d9315cabc6266a9ffa2ae1aff132aed0424d0a0",
+    "unicode-collation-0.1.3.7-88072e5ce7140edc97420a7877467f83960a97af34e985cc4e99338f05fa0d21",
+    "unicode-data-0.8.0-2ee4f50aa29dd8658be130d3a2894537b323a93e5b5b3794e8e8e174e8abca36",
+    "unicode-transforms-0.4.0.1-b1fa3d223ea6864009c707b3b58bad4df955f2c94bd4c224d15af9363faaa3f2",
+    "unix-2.8.8.0-b536",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322",
+    "xml-1.3.14-12bd857f964333a9992c9f3431e387172115b729daa60af54e8e84152a380407",
+    "yaml-0.11.11.2-f408b964dc7bc589b4a0792359ee9dca67e6b651f7513040e51672bc87467537",
+    "zip-archive-0.4.3.2-11119bd9667d404a1357d3a49d4edacae6f81cf8df238a060df02989b28a57a5",
+    "zlib-0.7.1.1-d059d508ba09be58877c4b8a49d2680b639e593640548890e83b92d855711cd8"
+   ],
+   "id": "pandoc-3.10-inplace",
+   "name": "pandoc",
+   "src": "local",
+   "type": "configured",
+   "version": "3.10"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "mtl-2.3.1-ff1f",
+    "pandoc-3.10-inplace",
+    "tasty-bench-0.5-4425501d27ea14659f2b4de4efed8e7765514a1830bf70a8b9dc860c1fdc92cc",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "pandoc-3.10-inplace-benchmark-pandoc",
+   "name": "pandoc",
+   "src": "local",
+   "type": "configured",
+   "version": "3.10"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "text-2.1.3-5dd0",
+    "xml-1.3.14-12bd857f964333a9992c9f3431e387172115b729daa60af54e8e84152a380407",
+    "xml-conduit-1.10.1.0-def47ac33bd3d3300d04bfeedbaa890106d961d693d344141e3abd3ed1ddab64",
+    "xml-types-0.3.8-d62bf45ff619766c39ae6cc3a7df0a57b80c78f984ab3768d263fd36a603d379"
+   ],
+   "id": "pandoc-3.10-inplace-xml-light",
+   "name": "pandoc",
+   "src": "local",
+   "type": "configured",
+   "version": "3.10"
+  },
+  {
+   "depends": [
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "filepath-1.5.4.0-34ca",
+    "pandoc-3.10-inplace",
+    "skylighting-0.14.7-3911fcfcedf252bea69ac1a6672828118614442e9af1b49b827adf6395f6833a",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "pandoc-cli-3.10-inplace-pandoc",
+   "name": "pandoc-cli",
+   "src": "local",
+   "type": "configured",
+   "version": "3.10"
+  },
+  {
+   "depends": [
+    "QuickCheck-2.18.0.0-022adaf83d002c1fe6566463e3bfed896e2e63f0a5ad5bdbaa0e7684e780a856",
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "deepseq-1.5.1.0-c476",
+    "syb-0.7.4-0e7f779fa3a29a7c667816536f845804e34d497a2d81b2a1a10d8f9b55de32dc",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "pandoc-types-1.23.1.2-1d2e754de990744148fbe740fb73195896318c7ce3033e56fbdcaef8a94d3037",
+   "licence": "BSD-3-Clause",
+   "name": "pandoc-types",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "81ddadbca8c524dce6cc5d94422598e2ccd72e12a67d8bf242fdcc4ab901519b",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.23.1.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "mtl-2.3.1-ff1f",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "parsec-3.1.18.0-ad87",
+   "name": "parsec",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "3.1.18.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476",
+    "ghc-prim-0.13.1-0ba7"
+   ],
+   "id": "pretty-1.1.3.6-a8e9",
+   "name": "pretty",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "1.1.3.6"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "filepath-1.5.4.0-34ca",
+    "ghc-prim-0.13.1-0ba7",
+    "haskell-lexer-1.2.1-0f0ee4f31c12ef537b20ba122ff3b2af0c175f9d215b15931a093b1ad8559e3d",
+    "pretty-1.1.3.6-a8e9",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "pretty-show-1.10-df7e8eea8b4a43c7d02a82570e66ec0a5820cf00bd2808be827ac9623b42bc92",
+   "licence": "MIT",
+   "name": "pretty-show",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "307f9086e0b063d439dc4f513e36a145e8a57f23de448aefae2a6c00f6da6fd2",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.10"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "pretty-show-1.10-df7e8eea8b4a43c7d02a82570e66ec0a5820cf00bd2808be827ac9623b42bc92"
+   ],
+   "id": "pretty-show-1.10-e-ppsh-37c02a134fe392aeb393ab4b8d09bc431fe4d073e0da40f8e82be6cc404de4c4",
+   "licence": "MIT",
+   "name": "pretty-show",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "307f9086e0b063d439dc4f513e36a145e8a57f23de448aefae2a6c00f6da6fd2",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.10"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "prettyprinter-1.7.2-a911cb3defe8a636ce0d544371557590b7792266605e4fcba475227045075665",
+   "licence": "BSD2",
+   "name": "prettyprinter",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "f04eb6fd865512ad8672da1e8bfcea1c384509fc2f662c41b7ac39d7898706ee",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.7.2"
+  },
+  {
+   "depends": [
+    "ansi-terminal-1.1.5-9d325df277fc354994de57e6b585b3ebe17f0a3c73aadc029d4702b05b8898c5",
+    "base-4.22.0.0-699e",
+    "prettyprinter-1.7.2-a911cb3defe8a636ce0d544371557590b7792266605e4fcba475227045075665",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "prettyprinter-ansi-terminal-1.1.4-851bb610a61cff60b29eca236c7e7e136d2c2c7496c9311501909f8326256761",
+   "licence": "unknown",
+   "name": "prettyprinter-ansi-terminal",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "912cd340d5c2583111e2eaeb9aa03b87551ca2e3dd78bbfd346756b9f1e6c9fe",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.1.4"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476",
+    "template-haskell-2.24.0.0-6df5",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+   "licence": "BSD3",
+   "name": "primitive",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "44b4de41813c7bc5db8a57f87c3612a069b65086946268ba165097252ebd3d76",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.9.1.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476",
+    "directory-1.3.10.0-559b",
+    "filepath-1.5.4.0-34ca",
+    "os-string-2.0.8-5e58",
+    "unix-2.8.8.0-b536"
+   ],
+   "id": "process-1.6.26.1-b26e",
+   "name": "process",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "1.6.26.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "ghc-prim-0.13.1-0ba7"
+   ],
+   "id": "ram-0.21.1-412ab30c8fa5644075dc7069f8a7ec9cc254f0ff08eee9a0f5f617b84811f43e",
+   "location": "https://github.com/jappeace/ram.git",
+   "name": "ram",
+   "src": "source-repo",
+   "subdir": null,
+   "tag": "6e49475ae7b4b3545923407388690234d838dc45",
+   "type": "configured",
+   "version": "0.21.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "mtl-2.3.1-ff1f",
+    "splitmix-0.1.3.2-ec2072996c1cd398f66daa9393a238c31c6dd40e93361337cf283d16e9acd68b",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "random-1.3.1-3e573bf281d50753308cca54508bcf9725e51c1fda866a224ff50f279550a1ad",
+   "licence": "BSD3",
+   "name": "random",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "d840ac83f265b0cfa2a678f8ec78627eb50cf9be2f067c52c8a4239c29b71a35",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.3.1"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "regex-base-0.94.0.3-8386da5b0b1be0e1e02059cf719110de5b6cf43570b0e35797f946624bea75fa",
+   "licence": "BSD3",
+   "name": "regex-base",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "e8ca2dee598c790dd1c1c4359bdd1e495d9b881f5aa1f539c22f0dd5563747bf",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.94.0.3"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "mtl-2.3.1-ff1f",
+    "parsec-3.1.18.0-ad87",
+    "regex-base-0.94.0.3-8386da5b0b1be0e1e02059cf719110de5b6cf43570b0e35797f946624bea75fa",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "regex-tdfa-1.3.2.7-913aa55c0d855920d6bfa57a7d59ffab98f45604f6b205d33b0ae705eaded7ee",
+   "licence": "BSD3",
+   "name": "regex-tdfa",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "909b50d0cb703bbd8f0e627eda5d7101bcfc7c373205b2e1a2187e9accf9a862",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.3.2.7"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "exceptions-0.10.11-73c9",
+    "mtl-2.3.1-ff1f",
+    "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+    "transformers-0.6.1.2-2bb6",
+    "unliftio-core-0.2.1.0-280387400575020cdb3eb4fbdcacfca4e6fe948189dc1ee562ef6f0d764a7916"
+   ],
+   "id": "resourcet-1.3.0-7189d3e4497dc748afae77fd9998eba55f5264434a48a6b7b497a7fd5e9002fd",
+   "licence": "BSD3",
+   "name": "resourcet",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "ec601785ee42a201f32adb205b8685c983f18757b1bd33d2e806d571e0f9996b",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.3.0"
+  },
+  {
+   "depends": [],
+   "id": "rts-1.0.3",
+   "name": "rts",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "1.0.3"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e"
+   ],
+   "id": "safe-0.3.21-354de9009591aa2c65f407ead03f7606e1ebf656b4864ead41e3271cdd7eaab8",
+   "licence": "BSD3",
+   "name": "safe",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "2c81fea42bbe79ec488774043c1ec54f30efba059df9a4f3681ce83d85007f01",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.3.21"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "binary-0.8.9.3-b226",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "deepseq-1.5.1.0-c476",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "integer-logarithms-1.0.5-e90f4a7af5b2885707d335cf5d10944b543e53ca040e151319130f504f2b0c77",
+    "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+    "template-haskell-2.24.0.0-6df5",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "scientific-0.3.10.0-a69859ee1b85f490245c2bf7e82de62b8377ff82125c49f171f641717e18abbe",
+   "licence": "BSD3",
+   "name": "scientific",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "1d096837ba690ca3712f243472bc9fbb17574f8f29f4caf391a83739401c9016",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.3.10.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "indexed-traversable-0.1.5-7061858ece4bff2a4d178b528fddb8cc04d8618fd475ca7c1e46f1145c765298",
+    "indexed-traversable-instances-0.1.2.1-7a079d1999a8e3c6c995448f0f36c88ef12d3a6a0bc212a27012ee9bb0d32ead",
+    "semigroupoids-6.0.2-b9c11069c51d897ae2c027d083e9ed58acad5e720615d0ab498aa0aaf01b139f",
+    "tagged-0.8.11-c2ceb7237c8058d086edd402a3a10399c14602f2fb932735893cf7b32d99d4d8",
+    "these-1.2.1-4f8d7e23066a1fd3f20555fbcd6924891c460c4bbde9fdb29bc0d372094367c5",
+    "unordered-containers-0.2.21.1-1cc45afea5bd4c8885d62b5e2ff85c17f77bdb6ccce7d90188283c44ed8ad6f1",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322"
+   ],
+   "id": "semialign-1.4-7bc35d05947dba4fdb6230323f8a098cacd1189cc896f8893b8a61a3d494917d",
+   "licence": "BSD3",
+   "name": "semialign",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "0f51389e57af646042dcec2511960617bee2857231ac291228cf4ef6621a9464",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.4"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "base-orphans-0.9.4-6fc14967645bd9389210039508f218dc673589598d0dd922c5e328ae7d96a082",
+    "bifunctors-5.6.3-d0aa0be09c6f7f89a48424e95bb3e73cf61109d98950ed46d22a3e4bc5219598",
+    "comonad-5.0.10-320092a4a5d27045ac602056a2627f12028a635bc601ff4c4a46e45a0ba15133",
+    "containers-0.8-dded",
+    "contravariant-1.5.6-3533959fb434ce559dc0f53eb70a16f81aaa1b34afdfff7e9998cb8117b568d1",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "tagged-0.8.11-c2ceb7237c8058d086edd402a3a10399c14602f2fb932735893cf7b32d99d4d8",
+    "template-haskell-2.24.0.0-6df5",
+    "transformers-0.6.1.2-2bb6",
+    "transformers-compat-0.8-2f159cba5905734e8351b223958fd5b7066971ebee6d220aadd538a4d797d990",
+    "unordered-containers-0.2.21.1-1cc45afea5bd4c8885d62b5e2ff85c17f77bdb6ccce7d90188283c44ed8ad6f1"
+   ],
+   "id": "semigroupoids-6.0.2-b9c11069c51d897ae2c027d083e9ed58acad5e720615d0ab498aa0aaf01b139f",
+   "licence": "BSD2",
+   "name": "semigroupoids",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "e48258e49542245ef6c58d7f419a83d1d1ab91b013d92c3b5c8c7c048daaa12e",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "6.0.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "binary-0.8.9.3-b226",
+    "containers-0.8-dded",
+    "skylighting-core-0.14.7-607538d53f4fcf9ea09cd49a59e2f293fa216e2d7891e58369640d8f86f7985d",
+    "skylighting-format-ansi-0.1-f1c75ff3734897705efcf8e13188678e7983f16f1274afa8f73fcedccb59e9b4",
+    "skylighting-format-blaze-html-0.1.2.2-4e99e48f56d2999e8387d121985d8ab7a4d1f9b74d187bb17e6f2da5375bfbdb",
+    "skylighting-format-context-0.1.0.2-b03e0b7d4d2f87950faf6628e9e28cc2465e7b4fd784044d0cec3c42db161931",
+    "skylighting-format-latex-0.1-683612ad42ec48858dab09524bd3e506cb860ce4edad6da1a433b7d7a0fc0680",
+    "skylighting-format-typst-0.1-06d84d3fbbd6b68cb693017fd691dd929076205b6111fa3a0c050b8658355b1b"
+   ],
+   "id": "skylighting-0.14.7-3911fcfcedf252bea69ac1a6672828118614442e9af1b49b827adf6395f6833a",
+   "licence": "GPL-2",
+   "name": "skylighting",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "05df6bce0aba5af7da7b618e1891cbe02833f6810b2405e96c254e9ff741001f",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.14.7"
+  },
+  {
+   "depends": [
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "attoparsec-0.14.4-06588faf22d66389c190c795f77920448ce935e65ae1d1c86a09b1935124d8b2",
+    "base-4.22.0.0-699e",
+    "base64-bytestring-1.2.1.0-7f983751c76f7cf8309e0420a9e518d9bcbdf871feaa246f2251d358256e2a03",
+    "binary-0.8.9.3-b226",
+    "bytestring-0.12.2.0-21c0",
+    "case-insensitive-1.2.2.0-67e3e650baade9caac99a032e78584abc96aab6f708b80c71af42a8700182757",
+    "colour-2.3.7-c8b8a71878a81c285e5bd159859fbbb2655bcfc06158524473dcfb40288e84b8",
+    "containers-0.8-dded",
+    "directory-1.3.10.0-559b",
+    "filepath-1.5.4.0-34ca",
+    "mtl-2.3.1-ff1f",
+    "safe-0.3.21-354de9009591aa2c65f407ead03f7606e1ebf656b4864ead41e3271cdd7eaab8",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6",
+    "utf8-string-1.0.2-3b0e8961631ab2fb08222f0fd9eec9dd09eba09edc777abd4877780abf044d9b",
+    "xml-conduit-1.10.1.0-def47ac33bd3d3300d04bfeedbaa890106d961d693d344141e3abd3ed1ddab64"
+   ],
+   "id": "skylighting-core-0.14.7-607538d53f4fcf9ea09cd49a59e2f293fa216e2d7891e58369640d8f86f7985d",
+   "licence": "BSD3",
+   "name": "skylighting-core",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "e04fbc7b4243b5cb69819ae10f26bd375f94d8986a939cd4e6f6ca555dab7dbd",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.14.7"
+  },
+  {
+   "depends": [
+    "ansi-terminal-1.1.5-9d325df277fc354994de57e6b585b3ebe17f0a3c73aadc029d4702b05b8898c5",
+    "base-4.22.0.0-699e",
+    "binary-0.8.9.3-b226",
+    "colour-2.3.7-c8b8a71878a81c285e5bd159859fbbb2655bcfc06158524473dcfb40288e84b8",
+    "containers-0.8-dded",
+    "skylighting-core-0.14.7-607538d53f4fcf9ea09cd49a59e2f293fa216e2d7891e58369640d8f86f7985d",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "skylighting-format-ansi-0.1-f1c75ff3734897705efcf8e13188678e7983f16f1274afa8f73fcedccb59e9b4",
+   "licence": "BSD3",
+   "name": "skylighting-format-ansi",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "23dfa86c2ecd2601a2efed4967eb2ec0505a52c14776054ce4d89707c2de0a9b",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "blaze-html-0.9.2.0-602f5ba8733a25a5c1f26251fa0c553c6f6070b2f551eb61aeea6d23b7977612",
+    "containers-0.8-dded",
+    "skylighting-core-0.14.7-607538d53f4fcf9ea09cd49a59e2f293fa216e2d7891e58369640d8f86f7985d",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "skylighting-format-blaze-html-0.1.2.2-4e99e48f56d2999e8387d121985d8ab7a4d1f9b74d187bb17e6f2da5375bfbdb",
+   "licence": "BSD3",
+   "name": "skylighting-format-blaze-html",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "c5ac4f5c83fc400a2ac9b7d3b2140c16de5329bb5136bba90e6f07eaa77070a8",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.2.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "skylighting-core-0.14.7-607538d53f4fcf9ea09cd49a59e2f293fa216e2d7891e58369640d8f86f7985d",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "skylighting-format-context-0.1.0.2-b03e0b7d4d2f87950faf6628e9e28cc2465e7b4fd784044d0cec3c42db161931",
+   "licence": "BSD3",
+   "name": "skylighting-format-context",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "004213e13d89b692ea0912d7ffa6ee98c93146d1a7962a849ad7860697bc88bd",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.0.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "skylighting-core-0.14.7-607538d53f4fcf9ea09cd49a59e2f293fa216e2d7891e58369640d8f86f7985d",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "skylighting-format-latex-0.1-683612ad42ec48858dab09524bd3e506cb860ce4edad6da1a433b7d7a0fc0680",
+   "licence": "BSD3",
+   "name": "skylighting-format-latex",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "97b66c9ab60451e41a94aa80a684e792fbe69816835f735224222beea22afb78",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "skylighting-core-0.14.7-607538d53f4fcf9ea09cd49a59e2f293fa216e2d7891e58369640d8f86f7985d",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "skylighting-format-typst-0.1-06d84d3fbbd6b68cb693017fd691dd929076205b6111fa3a0c050b8658355b1b",
+   "licence": "BSD3",
+   "name": "skylighting-format-typst",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "994cd2db976f6818bfb7644674c5f7c5830e9c5a339243541ac24611ff672ce4",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e"
+   ],
+   "id": "split-0.2.5.1-ddcbc1b7445ba545051fd3cb1dc5e84727e8b0f393942ac3b6a6e795d30eb612",
+   "licence": "BSD3",
+   "name": "split",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "18adb60f7f12d08601c382d47c2bacbbd4de4b9233f09683889d15b64b6420d6",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.2.5.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476"
+   ],
+   "id": "splitmix-0.1.3.2-ec2072996c1cd398f66daa9393a238c31c6dd40e93361337cf283d16e9acd68b",
+   "location": "https://github.com/haskellari/splitmix.git",
+   "name": "splitmix",
+   "src": "source-repo",
+   "subdir": null,
+   "tag": "419c763825d6e0dceb266ef64e9cbcb7e07a481f",
+   "type": "configured",
+   "version": "0.1.3.2"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e"
+   ],
+   "id": "stm-2.5.3.1-3353",
+   "name": "stm",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "2.5.3.1"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "async-2.2.6-d56a090343633198e26d8bbd7aa52e1295606d66dbe87733d54cb272feb56e78",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "directory-1.3.10.0-559b",
+    "process-1.6.26.1-b26e",
+    "random-1.3.1-3e573bf281d50753308cca54508bcf9725e51c1fda866a224ff50f279550a1ad",
+    "stm-2.5.3.1-3353",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6",
+    "unix-2.8.8.0-b536",
+    "zlib-0.7.1.1-d059d508ba09be58877c4b8a49d2680b639e593640548890e83b92d855711cd8"
+   ],
+   "id": "streaming-commons-0.2.3.1-c8577931e0c7f7e44a3356283410d34d9086cc511e5b0edd72688e8f30ef69ed",
+   "location": "https://github.com/fpco/streaming-commons.git",
+   "name": "streaming-commons",
+   "src": "source-repo",
+   "subdir": null,
+   "tag": "ca45d29704d1da3e4246ab5b8b377477a8319632",
+   "type": "configured",
+   "version": "0.2.3.1"
+  },
+  {
+   "depends": [
+    "assoc-1.1.1-126650b37a40c332bbf49028b1e39bab5cc10b86f2f7a4ef61c13f45fbb9454c",
+    "base-4.22.0.0-699e",
+    "binary-0.8.9.3-b226",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "ghc-prim-0.13.1-0ba7",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "text-2.1.3-5dd0",
+    "these-1.2.1-4f8d7e23066a1fd3f20555fbcd6924891c460c4bbde9fdb29bc0d372094367c5",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "strict-0.5.1-94da113e9c1b170098fb5fd397d7d9684c706eb11d4b2f1085ba7b9d63563f84",
+   "licence": "BSD3",
+   "name": "strict",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "77719280c2a86312e748227bfa732eeaae0e7df48d57acc3c2e5b7b07afe2f8b",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.5.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e"
+   ],
+   "id": "syb-0.7.4-0e7f779fa3a29a7c667816536f845804e34d497a2d81b2a1a10d8f9b55de32dc",
+   "licence": "BSD3",
+   "name": "syb",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "ddcaca983f67a170c0cfdbd037a268779880e2f9b57f93135eaccb6ae4c5da3f",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.7.4"
+  },
+  {
+   "depends": [],
+   "id": "system-cxx-std-lib-1.0",
+   "name": "system-cxx-std-lib",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "1.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476",
+    "template-haskell-2.24.0.0-6df5"
+   ],
+   "id": "tagged-0.8.11-c2ceb7237c8058d086edd402a3a10399c14602f2fb932735893cf7b32d99d4d8",
+   "licence": "BSD3",
+   "name": "tagged",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "b288cf67bce7df2b21717fc254c05dea8eb814fec41059d263ba5d822cd8c75e",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.8.11"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "tagsoup-0.14.8-3a6c152e0e56263d95f8f3d483f3794e1d8bcd4d3157039c3088b738cd711d48",
+   "licence": "BSD3",
+   "name": "tagsoup",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "ba7e5500d853d29f0675b90655b7fdd032a4a7eee82a56e7ee3ef9949fe93ad5",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.14.8"
+  },
+  {
+   "depends": [
+    "ansi-terminal-1.1.5-9d325df277fc354994de57e6b585b3ebe17f0a3c73aadc029d4702b05b8898c5",
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "optparse-applicative-0.19.0.0-2cf903df3ed259eefae1030033e0b5d72bef6dc062d91b6691b646681a52479a",
+    "stm-2.5.3.1-3353",
+    "tagged-0.8.11-c2ceb7237c8058d086edd402a3a10399c14602f2fb932735893cf7b32d99d4d8",
+    "transformers-0.6.1.2-2bb6",
+    "unbounded-delays-0.1.1.1-adf30ed9962050fef2937cd0800d8b7618b11d062cbd0a3c03e37dd0e03ae973",
+    "unix-2.8.8.0-b536"
+   ],
+   "id": "tasty-1.5.5-4831d616ebaa00f4acec577be5cd79dc297966243760263b9ae9c37e280a118c",
+   "licence": "unknown",
+   "name": "tasty",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "5fc49a9b762691afa187c4df0df10dc95af1af712f455d20039bc63afdf34722",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.5.5"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "deepseq-1.5.1.0-c476",
+    "tasty-1.5.5-4831d616ebaa00f4acec577be5cd79dc297966243760263b9ae9c37e280a118c"
+   ],
+   "id": "tasty-bench-0.5-4425501d27ea14659f2b4de4efed8e7765514a1830bf70a8b9dc860c1fdc92cc",
+   "licence": "unknown",
+   "name": "tasty-bench",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "a3d6d7d605374a4dc3136eebc6bb5cfb1a1bf6cc7dbc7f79059b64ceac350e20",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.5"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "ghc-boot-th-9.14.1.20251219-a634",
+    "ghc-internal-9.1401.0-3bc5"
+   ],
+   "id": "template-haskell-2.24.0.0-6df5",
+   "name": "template-haskell",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "2.24.0.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "directory-1.3.10.0-559b",
+    "exceptions-0.10.11-73c9",
+    "filepath-1.5.4.0-34ca",
+    "random-1.3.1-3e573bf281d50753308cca54508bcf9725e51c1fda866a224ff50f279550a1ad",
+    "transformers-0.6.1.2-2bb6",
+    "unix-2.8.8.0-b536"
+   ],
+   "id": "temporary-1.3-bea3d0785ea99d3c13c427b65babf80f15eb7556e76df08ad581948fe36d48d8",
+   "licence": "BSD3",
+   "name": "temporary",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "8c442993694b5ffca823ce864af95bd2841fb5264ee511c61cf48cc71d879890",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.3"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "mtl-2.3.1-ff1f",
+    "pandoc-types-1.23.1.2-1d2e754de990744148fbe740fb73195896318c7ce3033e56fbdcaef8a94d3037",
+    "parsec-3.1.18.0-ad87",
+    "split-0.2.5.1-ddcbc1b7445ba545051fd3cb1dc5e84727e8b0f393942ac3b6a6e795d30eb612",
+    "syb-0.7.4-0e7f779fa3a29a7c667816536f845804e34d497a2d81b2a1a10d8f9b55de32dc",
+    "text-2.1.3-5dd0",
+    "typst-symbols-0.2-07cd38b1b6a49e79880550a10710158e99cd95f9bab57502ece058bd07d7fa62",
+    "xml-1.3.14-12bd857f964333a9992c9f3431e387172115b729daa60af54e8e84152a380407"
+   ],
+   "id": "texmath-0.13.1.2-aa2cc6cb192241eb15d385154f64cb57630d2c705bda3a2f1a4125d79f495205",
+   "licence": "GPL-2",
+   "name": "texmath",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "25660b359021462acb5024c96d45c7e83a50ea1ae1f2a06e89c1941851fe4a10",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.13.1.2"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "binary-0.8.9.3-b226",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "ghc-prim-0.13.1-0ba7",
+    "system-cxx-std-lib-1.0",
+    "template-haskell-2.24.0.0-6df5"
+   ],
+   "id": "text-2.1.3-5dd0",
+   "name": "text",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "2.1.3"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "base16-bytestring-1.0.2.0-3fc0cc4c582419abbe0c1866fb5306a3bff38d51331f84aa5c4bc10921c80e75",
+    "base64-bytestring-1.2.1.0-7f983751c76f7cf8309e0420a9e518d9bcbdf871feaa246f2251d358256e2a03",
+    "bytestring-0.12.2.0-21c0",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "text-conversions-0.3.1.1-c0d1839315434076585d267043f39cbdfdfcc28b5d5d993551c99c7ddd35efaf",
+   "licence": "ISC",
+   "name": "text-conversions",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "c8770fba789ce80334cae628285103c49abec0fa074773cbb5a88e26f5a7725d",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.3.1.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "integer-conversion-0.1.1-e31161c2976d3b85907fa9f93e06a6df3684b701d0a840f8cb2fdb85089d8343",
+    "text-2.1.3-5dd0",
+    "time-1.15-a0fc",
+    "time-compat-1.9.9-91b651c221c34e801be8debdb8b6968cda54c3b6d49dc17a7a2b3b283fa2f89e"
+   ],
+   "id": "text-iso8601-0.2.0.0-ffed45db2e7921fb95d41287bd5cb827cd378bccf5d5b4f79f11156caf1dd1b6",
+   "licence": "BSD3",
+   "name": "text-iso8601",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "d5271d05477bd946d62b31adf4bb6eb3d963c13581c67e7e57d2e2bdffcbe4ee",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.2.0.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "binary-0.8.9.3-b226",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "ghc-prim-0.13.1-0ba7",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "template-haskell-2.24.0.0-6df5",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "text-short-0.1.6.1-d1f4f81fce4ed50d3cf0b238c08e03738c828885f21d4872420bfb99fdecd6ba",
+   "licence": "BSD3",
+   "name": "text-short",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "83669f402354274fbcdc75126443af733267b955e451f72c0c6d86ae8da87416",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.6.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "template-haskell-2.24.0.0-6df5"
+   ],
+   "id": "th-abstraction-0.7.2.0-6d827743519b98903a8dee44d5a67514f940375aaafee8ce82636a8eceb23b6d",
+   "licence": "ISC",
+   "name": "th-abstraction",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "946654bcd8ea2dff7d0058061861a8c898be9addf20c92d3cfa53b679e737622",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.7.2.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "template-haskell-2.24.0.0-6df5"
+   ],
+   "id": "th-compat-0.1.7-654be122c0cc29f56f88efe9d1e43f5536b2a814c5d13adc63248912fe882b59",
+   "licence": "BSD3",
+   "name": "th-compat",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "9e26f12230d38ae56dcf94f8c139799dc3b7376f3434d35ce74847a0a24fd5ff",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.7"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "template-haskell-2.24.0.0-6df5",
+    "th-abstraction-0.7.2.0-6d827743519b98903a8dee44d5a67514f940375aaafee8ce82636a8eceb23b6d"
+   ],
+   "id": "th-lift-0.8.7-f629ccc0a9d9714acde94018983758ad1114dc4dcf594d3ae362620cbaf50d57",
+   "licence": "BSD3",
+   "name": "th-lift",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "dd157c626cb0b0fa71adac3690305aeafccf503583fce387628b210fadc69806",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.8.7"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "template-haskell-2.24.0.0-6df5",
+    "text-2.1.3-5dd0",
+    "th-lift-0.8.7-f629ccc0a9d9714acde94018983758ad1114dc4dcf594d3ae362620cbaf50d57",
+    "transformers-0.6.1.2-2bb6",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322"
+   ],
+   "id": "th-lift-instances-0.1.20-f714fd7785a7deed35d886871935eaaa6ae8236d3d0cb0c35bb8cad5aeee48c7",
+   "licence": "BSD3",
+   "name": "th-lift-instances",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "f533c3f95addcca461a0ccd1aafef75dd801bfa6599c0d1184d54bfffb61d870",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.20"
+  },
+  {
+   "depends": [
+    "assoc-1.1.1-126650b37a40c332bbf49028b1e39bab5cc10b86f2f7a4ef61c13f45fbb9454c",
+    "base-4.22.0.0-699e",
+    "binary-0.8.9.3-b226",
+    "deepseq-1.5.1.0-c476",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b"
+   ],
+   "id": "these-1.2.1-4f8d7e23066a1fd3f20555fbcd6924891c460c4bbde9fdb29bc0d372094367c5",
+   "licence": "BSD3",
+   "name": "these",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "17d6d933365edabf801a16842c1403bdd37cc5300faa2fcca980decdab22e4de",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.2.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476",
+    "template-haskell-2.24.0.0-6df5"
+   ],
+   "id": "time-1.15-a0fc",
+   "name": "time",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "1.15"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "base-orphans-0.9.4-6fc14967645bd9389210039508f218dc673589598d0dd922c5e328ae7d96a082",
+    "deepseq-1.5.1.0-c476",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "template-haskell-2.24.0.0-6df5",
+    "time-1.15-a0fc"
+   ],
+   "id": "time-compat-1.9.9-91b651c221c34e801be8debdb8b6968cda54c3b6d49dc17a7a2b3b283fa2f89e",
+   "licence": "BSD3",
+   "name": "time-compat",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "90fadded53cf9c15855eebf809e9536af8f85d00e32b82f7c8b506d2fadf7c25",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.9.9"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "prettyprinter-1.7.2-a911cb3defe8a636ce0d544371557590b7792266605e4fcba475227045075665",
+    "text-2.1.3-5dd0",
+    "time-1.15-a0fc",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "toml-parser-2.0.2.0-2c3271cdf8b07fc97360ad68ed7eacf35467d6d83ee21bd60dc62588888ae190",
+   "licence": "ISC",
+   "name": "toml-parser",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "9e8b5ee5eea9bea2441732347839a8e32e98789055a621f55a72c2df7a8de1a8",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "2.0.2.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e"
+   ],
+   "id": "transformers-0.6.1.2-2bb6",
+   "name": "transformers",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "0.6.1.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "transformers-compat-0.8-2f159cba5905734e8351b223958fd5b7066971ebee6d220aadd538a4d797d990",
+   "licence": "BSD3",
+   "name": "transformers-compat",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "f05c2145ee8d77ed773908d27a77c7f8be4d9419af90a757076b799c4a194da8",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.8"
+  },
+  {
+   "depends": [
+    "async-2.2.6-d56a090343633198e26d8bbd7aa52e1295606d66dbe87733d54cb272feb56e78",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "process-1.6.26.1-b26e",
+    "stm-2.5.3.1-3353",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6",
+    "unliftio-core-0.2.1.0-280387400575020cdb3eb4fbdcacfca4e6fe948189dc1ee562ef6f0d764a7916"
+   ],
+   "id": "typed-process-0.2.13.0-953f75e93bf164cf9b4acdaa3c2cbc6f1bfce4f20381fda8eb53f4facdd73342",
+   "licence": "MIT",
+   "name": "typed-process",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "9400966013b541df2e54ac8d57c3a670fc28bde2be87767ce98f13bbe2aa43a0",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.2.13.0"
+  },
+  {
+   "depends": [
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "cassava-0.5.4.1-213a05c9e8ca38c03a5a6918ac8806ce1aa0581a641b11555f6f2c52b3686443",
+    "containers-0.8-dded",
+    "directory-1.3.10.0-559b",
+    "filepath-1.5.4.0-34ca",
+    "mtl-2.3.1-ff1f",
+    "ordered-containers-0.2.5-cabbf01e46629cda5491d84ebe7e3faf187fa7699bd41579a84308e8ed725109",
+    "parsec-3.1.18.0-ad87",
+    "pretty-1.1.3.6-a8e9",
+    "regex-tdfa-1.3.2.7-913aa55c0d855920d6bfa57a7d59ffab98f45604f6b205d33b0ae705eaded7ee",
+    "scientific-0.3.10.0-a69859ee1b85f490245c2bf7e82de62b8377ff82125c49f171f641717e18abbe",
+    "text-2.1.3-5dd0",
+    "time-1.15-a0fc",
+    "toml-parser-2.0.2.0-2c3271cdf8b07fc97360ad68ed7eacf35467d6d83ee21bd60dc62588888ae190",
+    "typst-symbols-0.2-07cd38b1b6a49e79880550a10710158e99cd95f9bab57502ece058bd07d7fa62",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322",
+    "xml-conduit-1.10.1.0-def47ac33bd3d3300d04bfeedbaa890106d961d693d344141e3abd3ed1ddab64",
+    "yaml-0.11.11.2-f408b964dc7bc589b4a0792359ee9dca67e6b651f7513040e51672bc87467537"
+   ],
+   "id": "typst-0.10-ebf03c6a590aa55d1f5e889c1d9315cabc6266a9ffa2ae1aff132aed0424d0a0",
+   "licence": "BSD-3-Clause",
+   "name": "typst",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "f369b03c0b796e9e41a4c2de93e853c37d4d10f04d28ac132c0e6d70631b7261",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.10"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "typst-symbols-0.2-07cd38b1b6a49e79880550a10710158e99cd95f9bab57502ece058bd07d7fa62",
+   "licence": "MIT",
+   "name": "typst-symbols",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "923ca33ad3ec6209abdcfb14e08faea80da74961b5ced582939b02b9a191d2b8",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e"
+   ],
+   "id": "unbounded-delays-0.1.1.1-adf30ed9962050fef2937cd0800d8b7618b11d062cbd0a3c03e37dd0e03ae973",
+   "licence": "unknown",
+   "name": "unbounded-delays",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "59ad7e53bfe32ffbf0e703b31490d41d14c70e4745ed49e8adf592ed68dd6185",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.1.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "binary-0.8.9.3-b226",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "parsec-3.1.18.0-ad87",
+    "template-haskell-2.24.0.0-6df5",
+    "text-2.1.3-5dd0",
+    "th-lift-instances-0.1.20-f714fd7785a7deed35d886871935eaaa6ae8236d3d0cb0c35bb8cad5aeee48c7"
+   ],
+   "id": "unicode-collation-0.1.3.7-88072e5ce7140edc97420a7877467f83960a97af34e985cc4e99338f05fa0d21",
+   "licence": "BSD-2-Clause",
+   "name": "unicode-collation",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "ec7f75d635486d760bf45d2093ff380b1dad4146ceee39107d66cd00af713c57",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.3.7"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e"
+   ],
+   "id": "unicode-data-0.8.0-2ee4f50aa29dd8658be130d3a2894537b323a93e5b5b3794e8e8e174e8abca36",
+   "licence": "Apache-2.0",
+   "name": "unicode-data",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "7ea97b6acda64c46e7df5b6721a4dcf8abb7ae41dc92a010b643ff68b6dd0f0b",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.8.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "ghc-prim-0.13.1-0ba7",
+    "text-2.1.3-5dd0",
+    "unicode-data-0.8.0-2ee4f50aa29dd8658be130d3a2894537b323a93e5b5b3794e8e8e174e8abca36"
+   ],
+   "id": "unicode-transforms-0.4.0.1-b1fa3d223ea6864009c707b3b58bad4df955f2c94bd4c224d15af9363faaa3f2",
+   "licence": "BSD-3-Clause",
+   "name": "unicode-transforms",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "3278e1e1d648da4bcd7368658ae091a89080e88a2f44db9df5136711e99649fc",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.4.0.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "containers-0.8-dded",
+    "ghc-prim-0.13.1-0ba7",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "syb-0.7.4-0e7f779fa3a29a7c667816536f845804e34d497a2d81b2a1a10d8f9b55de32dc",
+    "unordered-containers-0.2.21.1-1cc45afea5bd4c8885d62b5e2ff85c17f77bdb6ccce7d90188283c44ed8ad6f1"
+   ],
+   "id": "uniplate-1.6.13-9c58fd8deccd9b08be36b8adeee77b847ffc7d86bedc4b0f867dce790885f741",
+   "licence": "BSD3",
+   "name": "uniplate",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "e777c94628445556a71f135a42cf72d2cfbaccba5849cc42fbfec8b2182e3ad2",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.6.13"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "filepath-1.5.4.0-34ca",
+    "os-string-2.0.8-5e58",
+    "time-1.15-a0fc"
+   ],
+   "id": "unix-2.8.8.0-b536",
+   "name": "unix",
+   "src": "none",
+   "type": "pre-existing",
+   "version": "2.8.8.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "transformers-0.6.1.2-2bb6"
+   ],
+   "id": "unliftio-core-0.2.1.0-280387400575020cdb3eb4fbdcacfca4e6fe948189dc1ee562ef6f0d764a7916",
+   "licence": "MIT",
+   "name": "unliftio-core",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "99384cba8d56d9d61b85e38a313a93ebcdb78be6566367f0930ef580597fe3e3",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.2.1.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "template-haskell-2.24.0.0-6df5"
+   ],
+   "id": "unordered-containers-0.2.21.1-1cc45afea5bd4c8885d62b5e2ff85c17f77bdb6ccce7d90188283c44ed8ad6f1",
+   "licence": "BSD3",
+   "name": "unordered-containers",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "e8ac23020ac14c7f87e8f6f104fe3969c22d4c18e41f5f6270c850b9c03a279a",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.2.21.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0"
+   ],
+   "id": "utf8-string-1.0.2-3b0e8961631ab2fb08222f0fd9eec9dd09eba09edc777abd4877780abf044d9b",
+   "licence": "BSD3",
+   "name": "utf8-string",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "ee48deada7600370728c4156cb002441de770d0121ae33a68139a9ed9c19b09a",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.0.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "binary-0.8.9.3-b226",
+    "bytestring-0.12.2.0-21c0",
+    "deepseq-1.5.1.0-c476",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "random-1.3.1-3e573bf281d50753308cca54508bcf9725e51c1fda866a224ff50f279550a1ad",
+    "template-haskell-2.24.0.0-6df5",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "uuid-types-1.0.6.1-68b1b91423f356f96ad45660dcdce013b27d39cd849dfdb949578f1abd290e3b",
+   "licence": "BSD3",
+   "name": "uuid-types",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "9f00f278b9711104b6acc1404d9f0d45c1183b4987cf9c07403bebc05c0c3024",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.0.6.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476",
+    "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+    "vector-stream-0.1.0.1-9dc946fd43a28a04ec835b528fa0d8c2845a5b8f88844036593805bb5d582bc5"
+   ],
+   "id": "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322",
+   "licence": "BSD-3-Clause",
+   "name": "vector",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "28f203c786cbf8ac6dc3fea3378ec36f34173d505fb4a1dd60fc8418ad91c423",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.13.2.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "random-1.3.1-3e573bf281d50753308cca54508bcf9725e51c1fda866a224ff50f279550a1ad",
+    "tasty-1.5.5-4831d616ebaa00f4acec577be5cd79dc297966243760263b9ae9c37e280a118c",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322"
+   ],
+   "id": "vector-0.13.2.0-l-benchmarks-O2-f0d9009b5e25c1d3cb62834ca3c0b32dede80110187fea9adc06f085429817d6",
+   "licence": "BSD-3-Clause",
+   "name": "vector",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "28f203c786cbf8ac6dc3fea3378ec36f34173d505fb4a1dd60fc8418ad91c423",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.13.2.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bitvec-1.1.6.0-f934a7e11b316406a089501d9760d20957e6b4b670c01f374768c94b3f6c0b46",
+    "bytestring-0.12.2.0-21c0",
+    "primitive-0.9.1.0-5070fc6602e6d8adf477fca3c9592c3baf4daa3dcfa0f1452cde2eb6d5d6de0f",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322"
+   ],
+   "id": "vector-algorithms-0.9.1.1-1767db355c173f3042203472181275ec9bd54417557c4ff522c39022e647455b",
+   "licence": "BSD3",
+   "name": "vector-algorithms",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "eeced1f4d4bad5a891db3a71cc41cebe5bd7923f8aab9c6073fb566fac79f822",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.9.1.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "ghc-prim-0.13.1-0ba7"
+   ],
+   "id": "vector-stream-0.1.0.1-9dc946fd43a28a04ec835b528fa0d8c2845a5b8f88844036593805bb5d582bc5",
+   "licence": "BSD3",
+   "name": "vector-stream",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "d0f507334bdea5431a2f07f525a97f29e76522c32210f5de6d5a2b4f1d42bf7c",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.1.0.1"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "base-orphans-0.9.4-6fc14967645bd9389210039508f218dc673589598d0dd922c5e328ae7d96a082",
+    "containers-0.8-dded",
+    "hashable-1.5.1.0-905d0cfaa0b77add07a93e949acc65e89434c73074a3bb77d07c51f567b3981b",
+    "indexed-traversable-0.1.5-7061858ece4bff2a4d178b528fddb8cc04d8618fd475ca7c1e46f1145c765298",
+    "indexed-traversable-instances-0.1.2.1-7a079d1999a8e3c6c995448f0f36c88ef12d3a6a0bc212a27012ee9bb0d32ead",
+    "transformers-0.6.1.2-2bb6",
+    "unordered-containers-0.2.21.1-1cc45afea5bd4c8885d62b5e2ff85c17f77bdb6ccce7d90188283c44ed8ad6f1",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322"
+   ],
+   "id": "witherable-0.5-4a4b04533b774204a72cd06f08b28ab617701223655698e5e14efc0a76de2ce7",
+   "licence": "BSD-3-Clause",
+   "name": "witherable",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "48434cc1e465b13cbc0133a90c3ec0d827c93b77ce95807fe0a38b65f4918cd1",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.5"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "xml-1.3.14-12bd857f964333a9992c9f3431e387172115b729daa60af54e8e84152a380407",
+   "licence": "BSD3",
+   "name": "xml",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "32d1a1a9f21a59176d84697f96ae3a13a0198420e3e4f1c48abbab7d2425013d",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.3.14"
+  },
+  {
+   "depends": [
+    "attoparsec-0.14.4-06588faf22d66389c190c795f77920448ce935e65ae1d1c86a09b1935124d8b2",
+    "base-4.22.0.0-699e",
+    "blaze-html-0.9.2.0-602f5ba8733a25a5c1f26251fa0c553c6f6070b2f551eb61aeea6d23b7977612",
+    "blaze-markup-0.8.3.0-067f77c7add791747f7292d95b296d72ab8f68de89f2e71b3d20859f3d9f52b3",
+    "bytestring-0.12.2.0-21c0",
+    "conduit-1.3.6.1-c1c72c03f6bd2308689c5c33fba09072c3363e223116868c3e1c09381ebc2874",
+    "conduit-extra-1.3.8-0f9ae6462524d23552fd35eb2c44368a7931c5b6b2af51e2fe10a2dbfbc86ab3",
+    "containers-0.8-dded",
+    "data-default-0.8.0.2-e21796302fee194a5668d277e8a2e97abca5d95d8c0c440d6a1a0a7480cdc849",
+    "deepseq-1.5.1.0-c476",
+    "resourcet-1.3.0-7189d3e4497dc748afae77fd9998eba55f5264434a48a6b7b497a7fd5e9002fd",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6",
+    "xml-types-0.3.8-d62bf45ff619766c39ae6cc3a7df0a57b80c78f984ab3768d263fd36a603d379"
+   ],
+   "id": "xml-conduit-1.10.1.0-def47ac33bd3d3300d04bfeedbaa890106d961d693d344141e3abd3ed1ddab64",
+   "location": "https://github.com/snoyberg/xml.git",
+   "name": "xml-conduit",
+   "src": "source-repo",
+   "subdir": "xml-conduit",
+   "tag": "c9f95e31b0a512ee1a34aa6ca823c2fc7352e8a5",
+   "type": "configured",
+   "version": "1.10.1.0"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "deepseq-1.5.1.0-c476",
+    "text-2.1.3-5dd0"
+   ],
+   "id": "xml-types-0.3.8-d62bf45ff619766c39ae6cc3a7df0a57b80c78f984ab3768d263fd36a603d379",
+   "licence": "MIT",
+   "name": "xml-types",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "dad5e4ce602b7d1f4be37c0cfd99a261a4573746bfd80d917dc955b72da84c80",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.3.8"
+  },
+  {
+   "depends": [
+    "aeson-2.3.3.0-942e3c81b5cc59376e250a6e7e17f9218a7956ec5f5e09081e9811cee8f104dd",
+    "attoparsec-0.14.4-06588faf22d66389c190c795f77920448ce935e65ae1d1c86a09b1935124d8b2",
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "conduit-1.3.6.1-c1c72c03f6bd2308689c5c33fba09072c3363e223116868c3e1c09381ebc2874",
+    "containers-0.8-dded",
+    "directory-1.3.10.0-559b",
+    "filepath-1.5.4.0-34ca",
+    "libyaml-0.1.4-0b94582a332c9c246398c21239e603bdb2d3ad6651d023ad37f7f4b530830297",
+    "mtl-2.3.1-ff1f",
+    "resourcet-1.3.0-7189d3e4497dc748afae77fd9998eba55f5264434a48a6b7b497a7fd5e9002fd",
+    "scientific-0.3.10.0-a69859ee1b85f490245c2bf7e82de62b8377ff82125c49f171f641717e18abbe",
+    "template-haskell-2.24.0.0-6df5",
+    "text-2.1.3-5dd0",
+    "transformers-0.6.1.2-2bb6",
+    "unordered-containers-0.2.21.1-1cc45afea5bd4c8885d62b5e2ff85c17f77bdb6ccce7d90188283c44ed8ad6f1",
+    "vector-0.13.2.0-dca3d543511e5a0102a352c54bec2aa4a77208776237de96675e0d4729dd3322"
+   ],
+   "id": "yaml-0.11.11.2-f408b964dc7bc589b4a0792359ee9dca67e6b651f7513040e51672bc87467537",
+   "licence": "BSD3",
+   "name": "yaml",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "ee74923ee5b0fef74413c58aaa20ea59baf5d29d256a62fb47cc279570d9dc2f",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.11.11.2"
+  },
+  {
+   "depends": [
+    "array-0.5.8.0-7d44",
+    "base-4.22.0.0-699e",
+    "binary-0.8.9.3-b226",
+    "bytestring-0.12.2.0-21c0",
+    "containers-0.8-dded",
+    "digest-0.0.2.1-fb5369c15c3c0c22749b26e4087e6c238f7cae08a4dcadf7de1d794765a712be",
+    "directory-1.3.10.0-559b",
+    "filepath-1.5.4.0-34ca",
+    "mtl-2.3.1-ff1f",
+    "pretty-1.1.3.6-a8e9",
+    "text-2.1.3-5dd0",
+    "time-1.15-a0fc",
+    "unix-2.8.8.0-b536",
+    "zlib-0.7.1.1-d059d508ba09be58877c4b8a49d2680b639e593640548890e83b92d855711cd8"
+   ],
+   "id": "zip-archive-0.4.3.2-11119bd9667d404a1357d3a49d4edacae6f81cf8df238a060df02989b28a57a5",
+   "licence": "BSD3",
+   "name": "zip-archive",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "61dae6b47f1d5411f2a7567fa21dc3c5b587d671981601777149e1f18925cb5c",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.4.3.2"
+  },
+  {
+   "depends": [
+    "base-4.22.0.0-699e",
+    "bytestring-0.12.2.0-21c0",
+    "zlib-clib-1.4-d73ac262d90fb723a1eb4b2c9b90a42b8243b2247f4c4dde1e40001b181951d2"
+   ],
+   "id": "zlib-0.7.1.1-d059d508ba09be58877c4b8a49d2680b639e593640548890e83b92d855711cd8",
+   "licence": "BSD3",
+   "name": "zlib",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "bf95ab01ed924be800addea195fba5ca97ec69f378368f6ff466bdc29666c1c1",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "0.7.1.1"
+  },
+  {
+   "depends": [],
+   "id": "zlib-clib-1.4-d73ac262d90fb723a1eb4b2c9b90a42b8243b2247f4c4dde1e40001b181951d2",
+   "licence": "Zlib",
+   "name": "zlib-clib",
+   "repo": "https://hackage.haskell.org/",
+   "sha256": "bf37dde94fa8ab87afdd322a005ada48e48e0763aed4d12d78ad0e224e53539b",
+   "src": "repo-tar",
+   "type": "configured",
+   "version": "1.4"
+  }
+ ]
+}

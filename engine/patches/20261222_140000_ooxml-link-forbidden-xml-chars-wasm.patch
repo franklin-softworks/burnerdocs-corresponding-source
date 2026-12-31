@@ -1,0 +1,77 @@
+diff --git a/comphelper/source/xml/ofopxmlhelper.cxx b/comphelper/source/xml/ofopxmlhelper.cxx
+index 2fe9e54..2ca9d7f 100644
+--- a/comphelper/source/xml/ofopxmlhelper.cxx
++++ b/comphelper/source/xml/ofopxmlhelper.cxx
+@@ -23,6 +23,7 @@
+ 
+ #include <cppuhelper/implbase.hxx>
+ #include <rtl/ref.hxx>
++#include <rtl/ustrbuf.hxx>
+ 
+ #include <com/sun/star/beans/StringPair.hpp>
+ #include <com/sun/star/xml/sax/Parser.hpp>
+@@ -42,6 +43,36 @@ namespace comphelper {
+ 
+ namespace {
+ 
++#ifdef __EMSCRIPTEN__
++// BUG-163: XML 1.0 has no way to hold these characters and the SAX writer throws on one, which leaves the package half written.
++// A link address can carry one, and a relationship Target is a URI, so each is written percent-encoded (its UTF-8 bytes).
++OUString encodeForbiddenXmlChars(const OUString& rValue)
++{
++    OUStringBuffer aOut;
++    sal_Int32 nCopied = 0;
++    for (sal_Int32 i = 0; i < rValue.getLength(); ++i)
++    {
++        const sal_Unicode c = rValue[i];
++        const bool bControl = c < 0x20 && c != 0x09 && c != 0x0a && c != 0x0d;
++        if (!bControl && c != 0xfffe && c != 0xffff)
++            continue;
++        aOut.append(rValue.subView(nCopied, i - nCopied));
++        if (bControl)
++        {
++            aOut.append(c < 0x10 ? u"%0" : u"%1");
++            aOut.append(static_cast<sal_Unicode>("0123456789ABCDEF"[c & 0x0f]));
++        }
++        else
++            aOut.append(c == 0xfffe ? u"%EF%BF%BE" : u"%EF%BF%BF");
++        nCopied = i + 1;
++    }
++    if (!nCopied)
++        return rValue;
++    aOut.append(rValue.subView(nCopied));
++    return aOut.makeStringAndClear();
++}
++#endif
++
+ // this helper class is designed to allow to parse ContentType- and Relationship-related information from OfficeOpenXML format
+ class OFOPXMLHelper_Impl
+     : public cppu::WeakImplHelper< css::xml::sax::XDocumentHandler >
+@@ -166,7 +197,11 @@ void WriteRelationsInfoSequence(
+                 // TODO/LATER: should the extensions be allowed?
+                 throw lang::IllegalArgumentException();
+             }
++#ifdef __EMSCRIPTEN__
++            pAttrList->AddAttribute( pair.First, encodeForbiddenXmlChars(pair.Second) );
++#else
+             pAttrList->AddAttribute( pair.First, pair.Second );
++#endif
+         }
+ 
+         xWriter->startElement( aRelElement, pAttrList );
+diff --git a/oox/source/helper/zipstorage.cxx b/oox/source/helper/zipstorage.cxx
+index e2b5015..dacb5b8 100644
+--- a/oox/source/helper/zipstorage.cxx
++++ b/oox/source/helper/zipstorage.cxx
+@@ -195,6 +195,11 @@ void ZipStorage::implCommit() const
+     catch (Exception const&)
+     {
+         TOOLS_WARN_EXCEPTION("oox.storage", "commit");
++#ifdef __EMSCRIPTEN__
++        // BUG-163: a package that could not be written whole is a failed export. Swallowing this reported success for a file
++        // with parts missing.
++        throw;
++#endif
+     }
+ }
+ 

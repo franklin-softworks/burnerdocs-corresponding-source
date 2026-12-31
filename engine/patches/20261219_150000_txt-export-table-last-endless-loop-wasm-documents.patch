@@ -1,0 +1,79 @@
+diff --git a/sw/source/filter/ascii/wrtasc.cxx b/sw/source/filter/ascii/wrtasc.cxx
+index 12969a79f904..ff28c6a795c5 100644
+--- a/sw/source/filter/ascii/wrtasc.cxx
++++ b/sw/source/filter/ascii/wrtasc.cxx
+@@ -462,6 +462,9 @@ void SwASCWriter::WriteTable(SwTableNode* pTableNd, SwTextNode* pNd)
+ 
+     const SwTableLine* pEndTabLine = pTableNd->GetTable().GetTabLines().back();
+     const SwTableBox* pEndTabBox = pEndTabLine->GetTabBoxes().back();
++#ifdef __EMSCRIPTEN__
++    bool bTableEndReached = false; // BUG-143: no node after the table's last cell
++#endif
+ 
+     for( const SwTableLine* pLine : pTableNd->GetTable().GetTabLines() )
+     {
+@@ -476,9 +479,24 @@ void SwASCWriter::WriteTable(SwTableNode* pTableNd, SwTextNode* pNd)
+             const SwTableBox* pTableBox = pNd->GetTableBox();
+             if (pTableBox)
+                 aPrevBoxPoint = pTableBox->GetCoordinates();
++#ifdef __EMSCRIPTEN__
++            // BUG-143: when the table is the last thing in the document there is no node after its
++            // last cell: the move fails, the cursor stays on that cell, and the loop below wrote the
++            // same paragraph again for ever. Stop when the cursor did not move.
++            bool bMoved = m_pCurrentPam->Move(fnMoveForward, GoInNode);
++            pNd = m_pCurrentPam->GetPoint()->GetNode().GetTextNode();
++            if (!bMoved || !pNd)
++            {
++                bTableEndReached = true;
++                pTableBox = nullptr;
++            }
++            else
++                pTableBox = pNd->GetTableBox();
++#else
+             m_pCurrentPam->Move(fnMoveForward, GoInNode);
+             pNd = m_pCurrentPam->GetPoint()->GetNode().GetTextNode();
+             pTableBox = pNd->GetTableBox();
++#endif
+ 
+             // Line break in a box
+             // Each line is a new SwTextNode so we
+@@ -491,9 +509,21 @@ void SwASCWriter::WriteTable(SwTableNode* pTableNd, SwTextNode* pNd)
+                 aWriteCellFlys(pNd);
+ #endif
+ 
++#ifdef __EMSCRIPTEN__
++                bMoved = m_pCurrentPam->Move(fnMoveForward, GoInNode);
++                pNd = m_pCurrentPam->GetPoint()->GetNode().GetTextNode();
++                if (!bMoved || !pNd)
++                {
++                    bTableEndReached = true;
++                    pTableBox = nullptr;
++                }
++                else
++                    pTableBox = pNd->GetTableBox();
++#else
+                 m_pCurrentPam->Move(fnMoveForward, GoInNode);
+                 pNd = m_pCurrentPam->GetPoint()->GetNode().GetTextNode();
+                 pTableBox = pNd->GetTableBox();
++#endif
+             }
+             if (pBox != pLine->GetTabBoxes().back())
+                 Strm().WriteUChar( 0x9 );
+@@ -505,8 +535,17 @@ void SwASCWriter::WriteTable(SwTableNode* pTableNd, SwTextNode* pNd)
+ 
+         if (pLine == pEndTabLine)
+         {
++#ifdef __EMSCRIPTEN__
++            // BUG-143: the cursor is still on the last cell when nothing follows the table: do not step back
++            if (!bTableEndReached)
++            {
++                m_pCurrentPam->Move(fnMoveBackward, GoInNode);
++                pNd = m_pCurrentPam->GetPoint()->GetNode().GetTextNode();
++            }
++#else
+             m_pCurrentPam->Move(fnMoveBackward, GoInNode);
+             pNd = m_pCurrentPam->GetPoint()->GetNode().GetTextNode();
++#endif
+             Strm().WriteUnicodeOrByteText( sPreLineEnd );
+         }
+         if (pLine != pEndTabLine)
