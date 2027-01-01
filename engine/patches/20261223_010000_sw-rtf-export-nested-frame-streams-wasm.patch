@@ -1,0 +1,51 @@
+diff --git a/sw/source/filter/ww8/rtfexport.cxx b/sw/source/filter/ww8/rtfexport.cxx
+--- a/sw/source/filter/ww8/rtfexport.cxx
++++ b/sw/source/filter/ww8/rtfexport.cxx
+@@ -1204,7 +1204,15 @@
+     return m_pWriter->Strm();
+ }
+ 
+-void RtfExport::setStream() { m_pStream = std::make_unique<SvMemoryStream>(); }
++void RtfExport::setStream()
++{
++#ifdef __EMSCRIPTEN__
++    // BUG-169: a frame inside a frame starts its own stream. Keep the outer one, or its start is lost and the
++    // braces of the file no longer balance.
++    m_aOuterStreams.push_back(std::move(m_pStream));
++#endif
++    m_pStream = std::make_unique<SvMemoryStream>();
++}
+ 
+ OString RtfExport::getStream()
+ {
+@@ -1216,7 +1224,15 @@
+     return aRet;
+ }
+ 
+-void RtfExport::resetStream() { m_pStream.reset(); }
++void RtfExport::resetStream()
++{
++#ifdef __EMSCRIPTEN__
++    m_pStream = std::move(m_aOuterStreams.back());
++    m_aOuterStreams.pop_back();
++#else
++    m_pStream.reset();
++#endif
++}
+ 
+ void RtfExport::OutUnicode(std::string_view pToken, std::u16string_view rContent, bool bUpr)
+ {
+diff --git a/sw/source/filter/ww8/rtfexport.hxx b/sw/source/filter/ww8/rtfexport.hxx
+--- a/sw/source/filter/ww8/rtfexport.hxx
++++ b/sw/source/filter/ww8/rtfexport.hxx
+@@ -234,6 +234,10 @@
+     std::map<OUString, sal_uInt16> m_aRedlineTable;
+     /// If set, then Strm() returns this stream, instead of m_pWriter's stream.
+     std::unique_ptr<SvMemoryStream> m_pStream;
++#ifdef __EMSCRIPTEN__
++    /// BUG-169: the streams of the frames still being written around the current one.
++    std::vector<std::unique_ptr<SvMemoryStream>> m_aOuterStreams;
++#endif
+     /// Item set of the first page during export of a follow page format.
+     const SfxItemSet* m_pFirstPageItemSet = nullptr;
+     /// map authors to remove personal info

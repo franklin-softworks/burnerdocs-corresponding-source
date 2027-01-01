@@ -1,0 +1,21 @@
+librevenge: a big block that starts exactly at the end of the input must not reach memcpy with a NULL source (BUG-99).
+
+RVNGOLEStream.cpp: IStorage::loadBigBlocks() seeks to each block and copies what read() returns. For a block that starts exactly at the end of
+the input the seek succeeds and read() returns NULL with 0 bytes, so the code did memcpy(dst, NULL, 0): undefined behaviour (memcpy's source is
+declared nonnull, whatever the length), reported by UBSan in the native fuzz build. It copies nothing either way; the loop now skips such a
+block (the same result as before: no bytes, next block). The other read/memcpy sites in this file copy from local vectors or check the length
+read first. Found by the legacy bridge's libFuzzer round (gate legacy_bridge, 29 Nov); seed ole_block_at_eof.bin in engine/legacy/fuzz/make_seeds.js.
+Upstream candidate for the owner: upstream-issues/librevenge-ole-loadbigblocks-memcpy-null.md.
+
+--- a/src/lib/RVNGOLEStream.cpp
++++ b/src/lib/RVNGOLEStream.cpp
+@@ -1299,6 +1299,9 @@
+ 			continue;
+ 		unsigned long numBytesRead = 0;
+ 		const unsigned char *buf = m_input->read(p, numBytesRead);
++		// read() returns NULL (and 0 bytes) for a block that starts at the end of the input: memcpy from NULL is undefined even for 0 bytes
++		if (!buf || numBytesRead == 0)
++			continue;
+ 		memcpy(data+bytes, buf, numBytesRead);
+ 		bytes += numBytesRead;
+ 	}
