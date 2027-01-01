@@ -1,0 +1,48 @@
+diff --git a/include/svtools/parhtml.hxx b/include/svtools/parhtml.hxx
+index 22dfe27..3e26526 100644
+--- a/include/svtools/parhtml.hxx
++++ b/include/svtools/parhtml.hxx
+@@ -161,6 +161,9 @@ private:
+     bool bPre_IgnoreNewPara : 1;    // flags for reading of PRE paragraphs
+     bool bReadNextChar : 1;         // true: read NextChar again(JavaScript!)
+     bool bReadComment : 1;          // true: read NextChar again (JavaScript!)
++#ifdef __EMSCRIPTEN__
++    bool m_bScriptInComment = false;  // BUG-204: a "<script" was read inside the comment of a script
++#endif
+ 
+     bool m_bPreserveSpaces : 1 = false;
+ 
+diff --git a/svtools/source/svhtml/parhtml.cxx b/svtools/source/svhtml/parhtml.cxx
+index a5bffbd..8bdcfbd 100644
+--- a/svtools/source/svhtml/parhtml.cxx
++++ b/svtools/source/svhtml/parhtml.cxx
+@@ -843,11 +843,29 @@ HtmlTokenId HTMLParser::GetNextRawToken()
+                 bool bDone = false;
+                 if( bReadScript || !aEndToken.isEmpty() )
+                 {
++#ifdef __EMSCRIPTEN__
++                    // BUG-204: as browsers do, "</script" ends a script also inside its "<!--", which is often never closed (the
++                    // rest of the page was then read as script, and nothing of it shown). Only a "<script" written inside that
++                    // comment takes the next "</script" for itself.
++                    if( bReadScript && bReadComment && aTok == OOO_STRING_SVTOOLS_HTML_script
++                        && ( '>' == nNextCh || '/' == nNextCh || rtl::isAsciiWhiteSpace( nNextCh ) ) )
++                    {
++                        if( !bOffState )
++                            m_bScriptInComment = true;
++                        else if( m_bScriptInComment )
++                            m_bScriptInComment = false;
++                        else
++                            bReadComment = false;
++                    }
++#endif
+                     if( !bReadComment )
+                     {
+                         if( aTok.startsWith( OOO_STRING_SVTOOLS_HTML_comment ) )
+                         {
+                             bReadComment = true;
++#ifdef __EMSCRIPTEN__
++                            m_bScriptInComment = false;
++#endif
+                         }
+                         else
+                         {

@@ -1,0 +1,87 @@
+diff --git a/sw/source/filter/ww8/docxsdrexport.cxx b/sw/source/filter/ww8/docxsdrexport.cxx
+index 39fcf34..f220b6f 100644
+--- a/sw/source/filter/ww8/docxsdrexport.cxx
++++ b/sw/source/filter/ww8/docxsdrexport.cxx
+@@ -29,6 +29,8 @@
+ #include <fmtcntnt.hxx>
+ #include <fmtornt.hxx>
+ #include <fmtfsize.hxx>
++#include <doc.hxx>
++#include <swtypes.hxx>
+ #include <fmtfollowtextflow.hxx>
+ #include <frmatr.hxx>
+ #include <fmtwrapinfluenceonobjpos.hxx>
+@@ -2083,9 +2085,15 @@ void DocxSdrExport::writeDMLTextFrame(ww8::Frame const* pParentFrame, bool bText
+         pFS->startElementNS(XML_wps, XML_bodyPr, xBodyPrAttrList);
+         // AutoSize of the Text Frame.
+         const SwFormatFrameSize& rSize = rFrameFormat.GetFrameSize();
+-        pFS->singleElementNS(
+-            XML_a,
+-            (rSize.GetHeightSizeType() == SwFrameSize::Variable ? XML_spAutoFit : XML_noAutofit));
++        bool bAutoFit = rSize.GetHeightSizeType() == SwFrameSize::Variable;
++#ifdef __EMSCRIPTEN__
++        // BUG-179: an HTML import has no layout, and a box with no real height (a floated block
++        // with a CSS width) was written 23 twips high with no auto fit, which hides its text.
++        bAutoFit = bAutoFit
++                   || (m_pImpl->getExport().m_rDoc.GetAllLayouts().empty()
++                       && rSize.GetHeight() <= MINFLY);
++#endif
++        pFS->singleElementNS(XML_a, bAutoFit ? XML_spAutoFit : XML_noAutofit);
+         pFS->endElementNS(XML_wps, XML_bodyPr);
+ 
+         pFS->endElementNS(XML_wps, XML_wsp);
+diff --git a/sw/source/filter/ww8/rtfattributeoutput.cxx b/sw/source/filter/ww8/rtfattributeoutput.cxx
+index 2b0c583..c942e2d 100644
+--- a/sw/source/filter/ww8/rtfattributeoutput.cxx
++++ b/sw/source/filter/ww8/rtfattributeoutput.cxx
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "rtfattributeoutput.hxx"
++#include <algorithm>
+ #include <cstdlib>
+ #include <fmturl.hxx>
+ #include <memory>
+@@ -26,6 +27,9 @@
+ #include "writerwordglue.hxx"
+ #include "ww8par.hxx"
+ #include <fmtcntnt.hxx>
++#include <doc.hxx>
++#include <swtypes.hxx>
++#include <ndtxt.hxx>
+ #include <rtl/tencinfo.h>
+ #include <sal/log.hxx>
+ #include <sot/exchange.hxx>
+@@ -2554,6 +2558,32 @@ void RtfAttributeOutput::OutputFlyFrame_Impl(const ww8::Frame& rFrame, const Poi
+             lcl_TextFrameShadow(m_aFlyProperties, rFrameFormat);
+             lcl_TextFrameRelativeSize(m_aFlyProperties, rFrameFormat);
+ 
++#ifdef __EMSCRIPTEN__
++            // BUG-179: an HTML import has no layout, so the box height written above is only the
++            // frame's minimum (23 twips) and Word hides the content. Say what the DOCX export says
++            // for such a frame: grow to the text, no insets, no line unless the frame has one.
++            // The same for a box with no real height (a floated block with a CSS width).
++            const SwFormatFrameSize& rFrameSize = rFrameFormat.GetFrameSize();
++            if (m_rExport.m_rDoc.GetAllLayouts().empty()
++                && (rFrameSize.GetHeightSizeType() == SwFrameSize::Variable
++                    || rFrameSize.GetHeight() <= MINFLY))
++            {
++                auto const aAddMissing = [this](const OString& rName, const OString& rValue) {
++                    if (std::none_of(m_aFlyProperties.begin(), m_aFlyProperties.end(),
++                                     [&rName](auto const& rPair) { return rPair.first == rName; }))
++                        m_aFlyProperties.emplace_back(rName, rValue);
++                };
++                aAddMissing("fFitShapeToText"_ostr, "1"_ostr);
++                aAddMissing("dxTextLeft"_ostr, "0"_ostr);
++                aAddMissing("dyTextTop"_ostr, "0"_ostr);
++                aAddMissing("dxTextRight"_ostr, "0"_ostr);
++                aAddMissing("dyTextBottom"_ostr, "0"_ostr);
++                if (std::none_of(m_aFlyProperties.begin(), m_aFlyProperties.end(),
++                                 [](auto const& rPair) { return rPair.first == "lineColor"; }))
++                    aAddMissing("fLine"_ostr, "0"_ostr);
++            }
++#endif
++
+             for (const std::pair<OString, OString>& rPair : m_aFlyProperties)
+             {
+                 m_rExport.Strm().WriteOString("{" OOO_STRING_SVTOOLS_RTF_SP "{");
