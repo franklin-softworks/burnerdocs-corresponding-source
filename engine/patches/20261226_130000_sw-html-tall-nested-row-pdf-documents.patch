@@ -1,0 +1,462 @@
+diff --git a/sw/source/uibase/uno/unotxdoc.cxx b/sw/source/uibase/uno/unotxdoc.cxx
+index 4d09575..30f7c5a 100644
+--- a/sw/source/uibase/uno/unotxdoc.cxx
++++ b/sw/source/uibase/uno/unotxdoc.cxx
+@@ -117,6 +117,34 @@ static std::unique_ptr<SwViewShell> s_pWasmHeadlessViewShell;
+ #include "unodefaults.hxx"
+ #include "SwXDocumentSettings.hxx"
+ #include <doc.hxx>
++#ifdef __EMSCRIPTEN__
++#include <sfx2/docfilt.hxx>
++#include <tabfrm.hxx>
++#include <rowfrm.hxx>
++#include <txtfrm.hxx>
++#include <swtable.hxx>
++#include <ndhints.hxx>
++#include <txatbase.hxx>
++#include <fmtflcnt.hxx>
++#include <fmtfsize.hxx>
++#include <frmfmt.hxx>
++#include <pam.hxx>
++#include <tblenum.hxx>
++#include <editeng/brushitem.hxx>
++#include <svx/unobrushitemhelper.hxx>
++#include <svx/xdef.hxx>
++#include <svl/itemset.hxx>
++#include <algorithm>
++#include <set>
++#include <frmtool.hxx>
++#include <calbck.hxx>
++#include <section.hxx>
++#include <ndtxt.hxx>
++#include <cntfrm.hxx>
++#include <cellfrm.hxx>
++#include <pagefrm.hxx>
++#include <rootfrm.hxx>
++#endif
+ #include <IDocumentSettingAccess.hxx>
+ #include <IDocumentDeviceAccess.hxx>
+ #include <IDocumentDrawModelAccess.hxx>
+@@ -2630,6 +2658,410 @@ static void lcl_SavePrintUIOptionsToDocumentPrintData(
+     rDoc.getIDocumentDeviceAccess().setPrintData( aDocPrintData );
+ }
+ 
++#ifdef __EMSCRIPTEN__
++// BUG-193: a table nested in a table row is often not continued on the next page, and what does not fit is missing
++// from the PDF; a tall row of nested tables can also have its text in a column right of the paper. For a page read from HTML, for PDF output only, after the layout: an outermost table row with text
++// that the layout shows nowhere is turned into ordinary text (cells in reading order, nested tables kept) and the
++// layout is made again. A table that only frames its content (no row with two filled cells) is turned whole; of a
++// table with columns only that row, and only if it holds a nested table. A page that loses nothing is not touched.
++namespace
++{
++struct CellContent
++{
++    bool bFilled = false;
++    bool bTable = false;
++};
++
++CellContent lcl_Look(SwDoc& rDoc, const SwTableBox& rBox)
++{
++    CellContent aRet;
++    if (const SwStartNode* pStart = rBox.GetSttNd())
++    {
++        for (SwNodeOffset i = pStart->GetIndex() + 1; i < pStart->EndOfSectionIndex(); ++i)
++        {
++            SwNode* pNode = rDoc.GetNodes()[i];
++            if (pNode->IsTableNode())
++                aRet.bTable = true;
++            else if (const SwTextNode* pText = pNode->GetTextNode())
++            {
++                const OUString& rText = pText->GetText();
++                for (sal_Int32 n = 0; n < rText.getLength() && !aRet.bFilled; ++n)
++                    aRet.bFilled = rText[n] > 0x20 && rText[n] != 0xA0;
++                // a picture or a form field; a 1 px spacer is not content
++                if (const SwpHints* pHints = pText->GetpSwpHints())
++                    for (size_t j = 0; j < pHints->Count(); ++j)
++                        if (pHints->Get(j)->Which() == RES_TXTATR_FLYCNT)
++                            if (const SwFrameFormat* pFly = pHints->Get(j)->GetFlyCnt().GetFrameFormat())
++                                aRet.bFilled = aRet.bFilled || pFly->GetFrameSize().GetWidth() > 75;
++            }
++        }
++        return aRet;
++    }
++    for (const SwTableLine* pLine : rBox.GetTabLines())
++        for (const SwTableBox* pBox : pLine->GetTabBoxes())
++        {
++            const CellContent a = lcl_Look(rDoc, *pBox);
++            aRet.bFilled = aRet.bFilled || a.bFilled;
++            aRet.bTable = aRet.bTable || a.bTable;
++        }
++    return aRet;
++}
++
++// true: the paragraph has text, is not hidden, and no place on a page shows all of it
++bool lcl_IsLost(const SwTextNode& rNode)
++{
++    const OUString& rText = rNode.GetText();
++    bool bText = false;
++    for (sal_Int32 n = 0; n < rText.getLength() && !bText; ++n)
++        bText = rText[n] > 0x20 && rText[n] != 0xA0;
++    if (!bText || rNode.IsHidden())
++        return false;
++    for (const SwSectionNode* pSect = rNode.FindSectionNode(); pSect;
++         pSect = pSect->StartOfSectionNode()->FindSectionNode())
++        if (pSect->GetSection().IsHiddenFlag())
++            return false;
++    bool bFrames = false;
++    SwIterator<SwTextFrame, SwTextNode, sw::IteratorMode::UnwrapMulti> aIter(rNode);
++    for (const SwTextFrame* pFrame = aIter.First(); pFrame; pFrame = aIter.Next())
++    {
++        bFrames = true;
++        if (pFrame->IsHiddenNow())
++            return false;
++        if (pFrame->getFrameArea().Height() <= 0)
++            return true;
++        // in a column that starts right of the paper
++        const SwPageFrame* pPage = pFrame->FindPageFrame();
++        if (pPage && pFrame->getFrameArea().Left() >= pPage->getFrameArea().Right() - 200)
++            return true;
++        const tools::Long nBottom = pFrame->getFrameArea().Bottom();
++        for (const SwFrame* pUp = pFrame->GetUpper(); pUp; pUp = pUp->GetUpper())
++            if ((pUp->IsCellFrame() || pUp->IsRowFrame() || pUp->IsTabFrame() || pUp->IsBodyFrame()
++                 || pUp->IsPageFrame())
++                && nBottom > pUp->getFrameArea().Bottom() + 60)
++                return true;
++    }
++    return !bFrames;
++}
++
++void lcl_RowFrames(SwDoc& rDoc, const SwTableBox& rBox, const SwTableLine& rLine,
++                   std::set<const SwFrame*>& rRows)
++{
++    if (const SwStartNode* pStart = rBox.GetSttNd())
++    {
++        for (SwNodeOffset i = pStart->GetIndex() + 1; i < pStart->EndOfSectionIndex(); ++i)
++        {
++            const SwTextNode* pText = rDoc.GetNodes()[i]->GetTextNode();
++            if (!pText)
++                continue;
++            SwIterator<SwTextFrame, SwTextNode, sw::IteratorMode::UnwrapMulti> aIter(*pText);
++            for (const SwTextFrame* pFrame = aIter.First(); pFrame; pFrame = aIter.Next())
++                for (const SwFrame* pUp = pFrame->GetUpper(); pUp; pUp = pUp->GetUpper())
++                    if (pUp->IsRowFrame() && static_cast<const SwRowFrame*>(pUp)->GetTabLine() == &rLine)
++                        rRows.insert(pUp);
++        }
++        return;
++    }
++    for (const SwTableLine* pSub : rBox.GetTabLines())
++        for (const SwTableBox* pBox : pSub->GetTabBoxes())
++            lcl_RowFrames(rDoc, *pBox, rLine, rRows);
++}
++
++// true: the parts of the row on all pages are together taller than a page's body
++bool lcl_IsTall(SwDoc& rDoc, const SwTableLine& rLine)
++{
++    std::set<const SwFrame*> aRows;
++    for (const SwTableBox* pBox : rLine.GetTabBoxes())
++        lcl_RowFrames(rDoc, *pBox, rLine, aRows);
++    tools::Long nHeight = 0, nBody = 0;
++    for (const SwFrame* pRow : aRows)
++    {
++        nHeight += pRow->getFrameArea().Height();
++        const SwPageFrame* pPage = pRow->FindPageFrame();
++        const SwLayoutFrame* pBody = pPage ? pPage->FindBodyCont() : nullptr;
++        if (pBody)
++            nBody = std::max<tools::Long>(nBody, pBody->getFramePrintArea().Height());
++    }
++    return nBody > 0 && nHeight > nBody;
++}
++
++// true: the table's text needs more lines than a page holds (about 50). Judged from the text: in a row that is cut at the
++// page's edge the layout's heights are too small.
++bool lcl_IsLong(SwDoc& rDoc, const SwTableNode& rTable)
++{
++    sal_Int32 nLines = 0;
++    for (SwNodeOffset i = rTable.GetIndex() + 1; i < rTable.EndOfSectionIndex() && nLines <= 50; ++i)
++        if (const SwTextNode* pText = rDoc.GetNodes()[i]->GetTextNode())
++        {
++            const OUString& rText = pText->GetText();
++            nLines += 1 + rText.getLength() / 80;
++            for (sal_Int32 n = 0; n < rText.getLength(); ++n)
++                nLines += rText[n] == '\n' ? 1 : 0;
++        }
++    return nLines > 50;
++}
++
++sal_Int32 lcl_CountLost(SwDoc& rDoc, const SwTableBox& rBox)
++{
++    sal_Int32 nLost = 0;
++    if (const SwStartNode* pStart = rBox.GetSttNd())
++    {
++        for (SwNodeOffset i = pStart->GetIndex() + 1; i < pStart->EndOfSectionIndex(); ++i)
++            if (const SwTextNode* pText = rDoc.GetNodes()[i]->GetTextNode())
++                nLost += lcl_IsLost(*pText) ? 1 : 0;
++        return nLost;
++    }
++    for (const SwTableLine* pLine : rBox.GetTabLines())
++        for (const SwTableBox* pBox : pLine->GetTabBoxes())
++            nLost += lcl_CountLost(rDoc, *pBox);
++    return nLost;
++}
++
++const SwStartNode* lcl_FirstBox(const SwTableLine* pLine)
++{
++    const SwTableBox* pBox = pLine->GetTabBoxes().empty() ? nullptr : pLine->GetTabBoxes()[0];
++    while (pBox && !pBox->GetSttNd() && !pBox->GetTabLines().empty())
++        pBox = pBox->GetTabLines()[0]->GetTabBoxes()[0];
++    return pBox ? pBox->GetSttNd() : nullptr;
++}
++
++// a text node of this table itself (not of a nested one) in the line: a place to split the table at
++SwContentNode* lcl_NodeInLine(SwDoc& rDoc, const SwTableLine& rLine, const SwTableNode& rTableNode)
++{
++    for (const SwTableBox* pBox : rLine.GetTabBoxes())
++    {
++        if (const SwStartNode* pStart = pBox->GetSttNd())
++        {
++            for (SwNodeOffset i = pStart->GetIndex() + 1; i < pStart->EndOfSectionIndex(); ++i)
++            {
++                SwTextNode* pText = rDoc.GetNodes()[i]->GetTextNode();
++                if (pText && pText->FindTableNode() == &rTableNode)
++                    return pText;
++            }
++        }
++        else
++            for (const SwTableLine* pSub : pBox->GetTabLines())
++                if (SwContentNode* pNode = lcl_NodeInLine(rDoc, *pSub, rTableNode))
++                    return pNode;
++    }
++    return nullptr;
++}
++
++// the background of this format, if it paints anything
++std::unique_ptr<SvxBrushItem> lcl_Colour(const SwFrameFormat* pFormat)
++{
++    std::unique_ptr<SvxBrushItem> pBrush = pFormat ? pFormat->makeBackgroundBrushItem() : nullptr;
++    if (pBrush && pBrush->GetColor().IsTransparent() && pBrush->GetGraphicPos() == GPOS_NONE)
++        pBrush.reset();
++    return pBrush;
++}
++
++// TableToText removes the cells, rows and the table, and their background colours with them: the white text of a dark
++// column would be white on white. Before that, each paragraph gets the colour it was shown on: of the innermost table,
++// row or cell around it that has one, if that one is going. It then also shows in the cells of a kept nested table
++// that has none of its own.
++void lcl_KeepColour(SwDoc& rDoc, SwTextNode& rText, const SwTableNode& rGoing)
++{
++    if (rText.GetSwAttrSet().GetItemIfSet(XATTR_FILLSTYLE, false))
++        return;
++    const SwNode* pAt = &rText;
++    while (const SwTableNode* pTable = pAt->FindTableNode())
++    {
++        const SwStartNode* pBoxStart = pAt->FindTableBoxStartNode();
++        const SwTableBox* pBox = pBoxStart ? pTable->GetTable().GetTableBox(pBoxStart->GetIndex()) : nullptr;
++        std::unique_ptr<SvxBrushItem> pBrush;
++        while (pBox && !pBrush)
++        {
++            pBrush = lcl_Colour(pBox->GetFrameFormat());
++            const SwTableLine* pLine = pBox->GetUpper();
++            if (!pBrush && pLine)
++                pBrush = lcl_Colour(pLine->GetFrameFormat());
++            pBox = pLine ? pLine->GetUpper() : nullptr;
++        }
++        if (!pBrush)
++            pBrush = lcl_Colour(pTable->GetTable().GetFrameFormat());
++        if (pBrush)
++        {
++            if (pTable == &rGoing)
++            {
++                SfxItemSetFixed<XATTR_FILL_FIRST, XATTR_FILL_LAST> aSet(rDoc.GetAttrPool());
++                setSvxBrushItemAsFillAttributesToTargetSet(*pBrush, aSet);
++                rText.SetAttr(aSet);
++            }
++            return;
++        }
++        if (pTable == &rGoing)
++            return;
++        pAt = pTable->StartOfSectionNode();
++    }
++}
++
++// TableToText deletes all frames of the table and then makes one loose frame for each paragraph, also for those of
++// tables nested in it: they would be laid out one cell per line. Make the frames of what it left again.
++bool lcl_ToText(SwDoc& rDoc, const SwTableNode* pTableNode)
++{
++    bool bNested = false;
++    for (SwNodeOffset i = pTableNode->GetIndex() + 1; i < pTableNode->EndOfSectionIndex() && !bNested; ++i)
++        bNested = rDoc.GetNodes()[i]->IsTableNode();
++    for (SwNodeOffset i = pTableNode->GetIndex() + 1; i < pTableNode->EndOfSectionIndex(); ++i)
++        if (SwTextNode* pText = rDoc.GetNodes()[i]->GetTextNode())
++            lcl_KeepColour(rDoc, *pText, *pTableNode);
++    const SwNodeIndex aBefore(*pTableNode, -1);
++    const SwNodeIndex aAfter(*pTableNode->EndOfSectionNode(), +1);
++    if (!rDoc.TableToText(pTableNode, 0x0a))
++        return false;
++    if (bNested)
++    {
++        for (SwNodeOffset i = aBefore.GetIndex() + 1; i < aAfter.GetIndex(); ++i)
++            if (SwContentNode* pContent = rDoc.GetNodes()[i]->GetContentNode())
++                pContent->DelFrames(nullptr);
++        ::MakeFrames(rDoc, *rDoc.GetNodes()[aBefore.GetIndex() + 1], aAfter.GetNode());
++    }
++    return true;
++}
++
++// true: below a table of rOuter's cells, among these nodes, is a table with a row span that holds a table and is taller
++// than a page. With what is around it turned into text, Writer splits such a table over pages in a layout that never
++// settles (the conversion did not finish). One that fits on a page is not split.
++bool lcl_HasUnsettlingSpan(SwDoc& rDoc, SwNodeOffset nFrom, SwNodeOffset nTo, const SwTableNode& rOuter)
++{
++    for (SwNodeOffset i = nFrom; i < nTo; ++i)
++    {
++        const SwTableNode* pTable = rDoc.GetNodes()[i]->GetTableNode();
++        if (!pTable || pTable == &rOuter || pTable->StartOfSectionNode()->FindTableNode() == &rOuter)
++            continue;
++        bool bSpan = false;
++        for (const SwTableBox* pBox : pTable->GetTable().GetTabSortBoxes())
++            bSpan = bSpan || pBox->getRowSpan() != 1 || pBox->GetUpper()->GetUpper();
++        if (!bSpan)
++            continue;
++        if (!lcl_IsLong(rDoc, *pTable))
++            continue;
++        for (SwNodeOffset j = pTable->GetIndex() + 1; j < pTable->EndOfSectionIndex(); ++j)
++            if (rDoc.GetNodes()[j]->IsTableNode())
++                return true;
++    }
++    return false;
++}
++
++bool lcl_HasUnsettlingSpan(SwDoc& rDoc, const SwTableBox& rBox, const SwTableNode& rOuter)
++{
++    if (const SwStartNode* pStart = rBox.GetSttNd())
++        return lcl_HasUnsettlingSpan(rDoc, pStart->GetIndex() + 1, pStart->EndOfSectionIndex(), rOuter);
++    for (const SwTableLine* pLine : rBox.GetTabLines())
++        for (const SwTableBox* pBox : pLine->GetTabBoxes())
++            if (lcl_HasUnsettlingSpan(rDoc, *pBox, rOuter))
++                return true;
++    return false;
++}
++
++// false: the line was left as it is
++bool lcl_FlattenLine(SwDoc& rDoc, const SwTableLine& rLine)
++{
++    const SwStartNode* pBoxStart = lcl_FirstBox(&rLine);
++    const SwTableNode* pTableNode = pBoxStart ? pBoxStart->FindTableNode() : nullptr;
++    if (!pTableNode || pTableNode->StartOfSectionNode()->FindTableNode())
++        return false;
++    const SwTableLines& rLines = pTableNode->GetTable().GetTabLines();
++    bool bColumns = false;
++    for (const SwTableLine* pLine : rLines)
++    {
++        int nFilled = 0;
++        for (const SwTableBox* pBox : pLine->GetTabBoxes())
++        {
++            const CellContent a = lcl_Look(rDoc, *pBox);
++            nFilled += (a.bFilled || a.bTable) ? 1 : 0;
++        }
++        bColumns = bColumns || nFilled > 1;
++    }
++    if (!bColumns)
++        return !lcl_HasUnsettlingSpan(rDoc, pTableNode->GetIndex() + 1, pTableNode->EndOfSectionIndex(), *pTableNode)
++               && lcl_ToText(rDoc, pTableNode);
++
++    // real columns: only this row, and only if it holds a nested table
++    bool bNested = false;
++    for (const SwTableBox* pBox : rLine.GetTabBoxes())
++        bNested = bNested || lcl_Look(rDoc, *pBox).bTable;
++    size_t nLine = 0;
++    while (nLine < rLines.size() && rLines[nLine] != &rLine)
++        ++nLine;
++    if (!bNested || nLine == rLines.size())
++        return false;
++    for (const SwTableBox* pBox : rLine.GetTabBoxes())
++        if (lcl_HasUnsettlingSpan(rDoc, *pBox, *pTableNode))
++            return false;
++    SwContentNode* pHere = lcl_NodeInLine(rDoc, rLine, *pTableNode);
++    SwContentNode* pNext
++        = nLine + 1 < rLines.size() ? lcl_NodeInLine(rDoc, *rLines[nLine + 1], *pTableNode) : nullptr;
++    if (!pHere || (nLine + 1 < rLines.size() && !pNext))
++        return false;
++    if (pNext)
++        rDoc.SplitTable(SwPosition(*pNext, 0), SplitTable_HeadlineOption::NONE, false);
++    if (nLine > 0)
++        rDoc.SplitTable(SwPosition(*pHere, 0), SplitTable_HeadlineOption::NONE, false);
++    // a split that did nothing would leave other rows in the table, data rows among them
++    const SwTableNode* pAlone = pHere->FindTableNode();
++    if (!pAlone || pAlone->GetTable().GetTabLines().size() != 1)
++        return false;
++    return lcl_ToText(rDoc, pAlone);
++}
++
++void lcl_FlattenCutHtmlRows(SwDoc& rDoc, SwViewShell& rShell)
++{
++    for (int nRound = 0; nRound < 40; ++nRound)
++    {
++        // at most one line of each outermost table in a round: turning it into text changes the table
++        std::vector<const SwTableLine*> aLines;
++        sal_Int32 nLost = 0;
++        for (SwNodeOffset i = rDoc.GetNodes().GetEndOfContent().StartOfSectionIndex() + SwNodeOffset(1);
++             i < rDoc.GetNodes().GetEndOfContent().GetIndex(); ++i)
++        {
++            const SwTableNode* pTable = rDoc.GetNodes()[i]->GetTableNode();
++            if (!pTable)
++                continue;
++            const SwTableLine* pFirst = nullptr;
++            bool bColumns = false;
++            for (const SwTableLine* pLine : pTable->GetTable().GetTabLines())
++            {
++                int nFilled = 0;
++                for (const SwTableBox* pBox : pLine->GetTabBoxes())
++                {
++                    const CellContent a = lcl_Look(rDoc, *pBox);
++                    nFilled += (a.bFilled || a.bTable) ? 1 : 0;
++                }
++                bColumns = bColumns || nFilled > 1;
++            }
++            for (const SwTableLine* pLine : pTable->GetTable().GetTabLines())
++            {
++                sal_Int32 nInLine = 0;
++                bool bNested = false;
++                for (const SwTableBox* pBox : pLine->GetTabBoxes())
++                {
++                    nInLine += lcl_CountLost(rDoc, *pBox);
++                    bNested = bNested || lcl_Look(rDoc, *pBox).bTable;
++                }
++                nLost += nInLine;
++                if (nInLine > 0 && !pFirst && (!bColumns || (bNested && lcl_IsTall(rDoc, *pLine))))
++                    pFirst = pLine;
++            }
++            if (pFirst)
++                aLines.push_back(pFirst);
++            i = pTable->EndOfSectionIndex();
++        }
++        int nThisRound = 0;
++        // from the last to the first: a split of a table leaves what is above it where it was
++        for (auto it = aLines.rbegin(); it != aLines.rend(); ++it)
++            nThisRound += lcl_FlattenLine(rDoc, **it) ? 1 : 0;
++        std::cerr << "[PDF-EXPORT] html paragraphs not shown: " << nLost << ", rows: " << aLines.size()
++                  << ", turned into text: " << nThisRound << std::endl;
++        if (nThisRound == 0)
++            break;
++        rShell.CalcLayout();
++        if (nRound == 39)
++            std::cerr << "[PDF-EXPORT] html paragraphs: stopped after 40 rounds" << std::endl;
++    }
++}
++}
++#endif
+ sal_Int32 SAL_CALL SwXTextDocument::getRendererCount(
+         const uno::Any& rSelection,
+         const uno::Sequence< beans::PropertyValue >& rxOptions )
+@@ -2781,6 +3213,11 @@ sal_Int32 SAL_CALL SwXTextDocument::getRendererCount(
+             // there is no time to sort this out.
+             //TODO: check what exactly needs to be done and make just one function for that
+             pViewShell->CalcLayout();
++#ifdef __EMSCRIPTEN__
++            if (bIsPDFExport && pDoc && pRenderDocShell->GetMedium() && pRenderDocShell->GetMedium()->GetFilter()
++                && pRenderDocShell->GetMedium()->GetFilter()->GetFilterName().startsWith("HTML"))
++                lcl_FlattenCutHtmlRows(*pDoc, *pViewShell);
++#endif
+ 
+             // #122919# Force field update before PDF export, but after layout init (tdf#121962)
+             bool bStateChanged = false;

@@ -1,0 +1,21 @@
+libwpd: WP6GraphicsCachedFileDataPacket::_readContents reserved a size read from the file before reading a byte (BUG-100, FF-6 option C).
+
+getDataSize() comes from the packet header (up to 4 GiB), and data.reserve() asked for all of it at once: a 256-byte WordPerfect file made the
+native fuzz build stop on malloc(4294963200) (libFuzzer out-of-memory). The reservation is now at most 64 KiB. Output is unchanged for every file:
+reserve() sets capacity only, push_back() grows the vector as real bytes arrive, and readU8() throws at the end of the file, so the loop reads exactly
+the bytes it read before. The shipped wasm module was not affected (its allocation failed and the conversion ended in 11 ms); the guard keeps the
+native fuzz gate meaningful. Control: the fuzz seed wp6_graphics_reserve.bin (engine/legacy/fuzz/make_seeds.js) stops an unguarded native build.
+Upstream candidate for the owner: upstream-issues/libwpd-wp6-graphics-packet-reserve-allocates-file-given-size.md.
+
+--- a/src/lib/WP6GraphicsCachedFileDataPacket.cpp	2026-11-29 15:31:37.473592025 +0000
++++ b/src/lib/WP6GraphicsCachedFileDataPacket.cpp	2026-11-29 15:31:37.498373458 +0000
+@@ -43,7 +43,8 @@
+ {
+ 	unsigned tmpDataSize = getDataSize();
+ 	std::vector<unsigned char> data;
+-	data.reserve(tmpDataSize);
++	data.reserve(tmpDataSize < 0x10000 ? tmpDataSize : 0x10000);   // the size is read from the file (up to 4 GiB): reserve at most 64 KiB; push_back grows the
++	// vector as real bytes arrive, and readU8 throws at the end of the file
+ 	for (unsigned i = 0; i < tmpDataSize; i++)
+ 		data.push_back(readU8(input, encryption));
+ #if 0
