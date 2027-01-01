@@ -1,0 +1,239 @@
+diff --git a/sc/source/filter/excel/xichart.cxx b/sc/source/filter/excel/xichart.cxx
+--- a/sc/source/filter/excel/xichart.cxx
++++ b/sc/source/filter/excel/xichart.cxx
+@@ -17,6 +17,7 @@
+  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
+  */
+ 
++#include <cstdlib>
+ #include <xichart.hxx>
+ 
+ #include <algorithm>
+@@ -4273,11 +4274,44 @@
+     /*  In objects with DFF client anchor, the position of the shape is stored
+         in the cell address components of the client anchor. In old BIFF3-BIFF5
+         objects, the position is stored in the offset components of the anchor. */
++    /*  BUG-92: in an old BIFF3-BIFF5 object of a chart SHEET the offsets are
++        signed: a text box that starts just left of the chart area is stored as
++        65517, which is -19. Read as unsigned it made the box 16 chart widths wide,
++        and the sheet printed on 16 pages where Excel prints one. For a PDF target
++        (the same environment switch as the Excel print row heights, set by the
++        bridge, off with the excelPrintRows kill switch) a negative offset is read as
++        such and the box is moved to start at the edge, keeping its size. */
++    sal_Int32 nLeft   = bDffAnchor ? rAnchor.maFirst.mnCol : rAnchor.mnLX;
++    sal_Int32 nTop    = bDffAnchor ? rAnchor.maFirst.mnRow : rAnchor.mnTY;
++    sal_Int32 nRight  = bDffAnchor ? rAnchor.maLast.mnCol  : rAnchor.mnRX;
++    sal_Int32 nBottom = bDffAnchor ? rAnchor.maLast.mnRow  : rAnchor.mnBY;
++    if( mbOwnTab && !bDffAnchor )
++    {
++        const char* pEnv = std::getenv( "LO_WASM_EXCEL_PRINT_ROWS" );
++        if( pEnv && pEnv[0] == '1' )
++        {
++            auto lclSigned = []( sal_Int32& rnFirst, sal_Int32& rnLast )
++            {
++                if( rnFirst > SAL_MAX_INT16 )
++                    rnFirst -= 0x10000;
++                if( rnLast > SAL_MAX_INT16 )
++                    rnLast -= 0x10000;
++                const sal_Int32 nMin = std::min( rnFirst, rnLast );
++                if( nMin < 0 )
++                {
++                    rnFirst -= nMin;
++                    rnLast -= nMin;
++                }
++            };
++            lclSigned( nLeft, nRight );
++            lclSigned( nTop, nBottom );
++        }
++    }
+     tools::Rectangle aRect(
+-        static_cast< tools::Long >( static_cast< double >( bDffAnchor ? rAnchor.maFirst.mnCol : rAnchor.mnLX ) / EXC_CHART_TOTALUNITS * maChartRect.GetWidth()  + 0.5 ),
+-        static_cast< tools::Long >( static_cast< double >( bDffAnchor ? rAnchor.maFirst.mnRow : rAnchor.mnTY ) / EXC_CHART_TOTALUNITS * maChartRect.GetHeight() + 0.5 ),
+-        static_cast< tools::Long >( static_cast< double >( bDffAnchor ? rAnchor.maLast.mnCol  : rAnchor.mnRX ) / EXC_CHART_TOTALUNITS * maChartRect.GetWidth()  + 0.5 ),
+-        static_cast< tools::Long >( static_cast< double >( bDffAnchor ? rAnchor.maLast.mnRow  : rAnchor.mnBY ) / EXC_CHART_TOTALUNITS * maChartRect.GetHeight() + 0.5 ) );
++        static_cast< tools::Long >( static_cast< double >( nLeft ) / EXC_CHART_TOTALUNITS * maChartRect.GetWidth()  + 0.5 ),
++        static_cast< tools::Long >( static_cast< double >( nTop ) / EXC_CHART_TOTALUNITS * maChartRect.GetHeight() + 0.5 ),
++        static_cast< tools::Long >( static_cast< double >( nRight ) / EXC_CHART_TOTALUNITS * maChartRect.GetWidth()  + 0.5 ),
++        static_cast< tools::Long >( static_cast< double >( nBottom ) / EXC_CHART_TOTALUNITS * maChartRect.GetHeight() + 0.5 ) );
+     aRect.Normalize();
+     // move shapes into chart area for sheet charts
+     if( mbOwnTab )
+diff --git a/sc/source/filter/excel/xiescher.cxx b/sc/source/filter/excel/xiescher.cxx
+index 81edde0ac3cb..0f7584e5be0d 100644
+--- a/sc/source/filter/excel/xiescher.cxx
++++ b/sc/source/filter/excel/xiescher.cxx
+@@ -17,6 +17,7 @@
+  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
+  */
+ 
++#include <cstdlib>
+ #include <xiescher.hxx>
+ 
+ #include <com/sun/star/beans/NamedValue.hpp>
+@@ -101,6 +102,7 @@
+ #include <sot/storage.hxx>
+ 
+ #include <document.hxx>
++#include <excelrowpitch.hxx>
+ #include <drwlayer.hxx>
+ #include <docsh.hxx>
+ #include <userdat.hxx>
+@@ -1756,8 +1758,10 @@ std::size_t XclImpChartObj::DoGetProgressSize() const
+     return mxChart ? mxChart->GetProgressSize() : 1;
+ }
+ 
+-rtl::Reference<SdrObject> XclImpChartObj::DoCreateSdrObj( XclImpDffConverter& rDffConv, const tools::Rectangle& rAnchorRect ) const
++rtl::Reference<SdrObject> XclImpChartObj::DoCreateSdrObj( XclImpDffConverter& rDffConv, const tools::Rectangle& rCellRect ) const
+ {
++    // FG-188: a chart sheet's chart fills the printable page, not the rectangle its cell anchor turned into
++    const tools::Rectangle& rAnchorRect = maTabRect.IsEmpty() ? rCellRect : maTabRect;
+     rtl::Reference<SdrObject> xSdrObj;
+     ScDocShell* pDocShell = GetDocShell();
+     if( rDffConv.SupportsOleObjects() && SvtModuleOptions().IsChartInstalled() && pDocShell && mxChart && !mxChart->IsPivotChart() )
+@@ -1802,6 +1806,19 @@ void XclImpChartObj::DoPostProcessSdrObj( XclImpDffConverter& rDffConv, SdrObjec
+     if( !(mxChart && pSdrOleObj) )
+         return;
+ 
++    // FG-188: a chart sheet prints as one page: make its first cell slightly larger than the chart (and still within the
++    // printable area), and keep the print-time Excel row heights off this sheet, which has no cell content.
++    if( !maTabRect.IsEmpty() )
++    {
++        ScDocument& rDoc = GetDoc();
++        rDoc.SetColWidthOnly( 0, mnTabRectTab, static_cast< sal_uInt16 >(
++            o3tl::convert( maTabRect.GetWidth() + 200, o3tl::Length::mm100, o3tl::Length::twip ) ) );
++        rDoc.SetRowHeightOnly( 0, 0, mnTabRectTab, static_cast< sal_uInt16 >(
++            o3tl::convert( maTabRect.GetHeight() + 200, o3tl::Length::mm100, o3tl::Length::twip ) ) );
++        rDoc.SetManualHeight( 0, 0, mnTabRectTab, true );
++        sc::excelpitch::ForgetSheet( rDoc, mnTabRectTab );
++    }
++
+     const Reference< XEmbeddedObject >& xEmbObj = pSdrOleObj->GetObjRef();
+     if( xEmbObj.is() && ::svt::EmbeddedObjectRef::TryRunningState( xEmbObj ) ) try
+     {
+@@ -1846,6 +1863,26 @@ void XclImpChartObj::FinalizeTabChart()
+     XclObjAnchor aAnchor;
+     aAnchor.SetRect( GetRoot(), GetCurrScTab(), tools::Rectangle( 1000, 500, nWidth, nHeight ), MapUnit::Map100thMM );
+     SetAnchor( aAnchor );
++
++    /*  FG-188: Excel draws a chart sheet's chart over the whole printable page, about 8 pt
++        short of it in each direction. The cell anchor above cannot say that: it is turned
++        back into a rectangle after the sheet's column widths and row heights are set, which
++        scaled the chart (it came out inset, and taller than the page). For a PDF target the
++        rectangle is therefore kept in 1/100 mm. */
++    const char* pEnv = std::getenv( "LO_WASM_EXCEL_PRINT_ROWS" );
++    if( pEnv && pEnv[0] == '1' )
++    {
++        const tools::Long nPrintWidth = XclTools::GetHmmFromTwips( aPaperSize.Width() )
++            - XclTools::GetHmmFromInch( rPageData.mfLeftMargin + rPageData.mfRightMargin );
++        const tools::Long nPrintHeight = XclTools::GetHmmFromTwips( aPaperSize.Height() )
++            - XclTools::GetHmmFromInch( rPageData.mfTopMargin + rPageData.mfBottomMargin );
++        constexpr tools::Long nShort = 279;   // 0.11 in
++        if( nPrintWidth > nShort && nPrintHeight > nShort )
++        {
++            maTabRect = tools::Rectangle( Point( 0, 0 ), Size( nPrintWidth - nShort, nPrintHeight - nShort ) );
++            mnTabRectTab = GetCurrScTab();
++        }
++    }
+ }
+ 
+ XclImpNoteObj::XclImpNoteObj( const XclImpRoot& rRoot ) :
+diff --git a/sc/source/filter/inc/xiescher.hxx b/sc/source/filter/inc/xiescher.hxx
+index f43e91eba729..d7c279eb1cd2 100644
+--- a/sc/source/filter/inc/xiescher.hxx
++++ b/sc/source/filter/inc/xiescher.hxx
+@@ -435,6 +435,8 @@ private:
+ 
+     XclImpChartRef      mxChart;        /// The chart itself (BOF/EOF substream data).
+     bool                mbOwnTab;       /// true = own sheet; false = embedded object.
++    tools::Rectangle    maTabRect;      /// BUG-92/FG-188: area of a chart sheet's chart for a PDF target (empty = use the anchor).
++    SCTAB               mnTabRectTab = 0; /// The chart sheet maTabRect belongs to.
+ };
+ 
+ /** A note object, which is a specialized text box object. */
+diff --git a/sc/inc/excelrowpitch.hxx b/sc/inc/excelrowpitch.hxx
+index 57f462181b77..9e069ea8818b 100644
+--- a/sc/inc/excelrowpitch.hxx
++++ b/sc/inc/excelrowpitch.hxx
+@@ -51,6 +51,8 @@ struct SheetInfo
+ 
+ SC_DLLPUBLIC void SetSheetInfo(const ScDocument& rDoc, SCTAB nTab, SheetInfo aInfo);
+ SC_DLLPUBLIC void ApplyPrintRowHeights(ScDocument& rDoc);
++// A sheet that must keep the sizes it has at print time (FG-188: a chart sheet, whose one cell is its page).
++SC_DLLPUBLIC void ForgetSheet(const ScDocument& rDoc, SCTAB nTab);
+ 
+ // Column widths of an Excel workbook as Excel PRINTS them (BUG-92 horizontal page splits): a column of w characters prints at w times the digit advance of the Normal font at its
+ // size, rounded to a whole 1/600 inch (measured on the Office reference: 75 workbooks, 15 fonts, 5 sizes). Returns that digit width in twips (a fraction: k x 2.4), or 0 when the
+diff --git a/sc/source/core/data/excelrowpitch.cxx b/sc/source/core/data/excelrowpitch.cxx
+index 04eea357caef..fcf9ad970077 100644
+--- a/sc/source/core/data/excelrowpitch.cxx
++++ b/sc/source/core/data/excelrowpitch.cxx
+@@ -367,6 +367,11 @@ void SetSheetInfo(const ScDocument& rDoc, SCTAB nTab, SheetInfo aInfo)
+     infos()[{ &rDoc, nTab }] = std::move(aInfo);
+ }
+ 
++void ForgetSheet(const ScDocument& rDoc, SCTAB nTab)
++{
++    infos().erase({ &rDoc, nTab });
++}
++
+ void ApplyPrintRowHeights(ScDocument& rDoc)
+ {
+     const char* pEnv = std::getenv("LO_WASM_EXCEL_PRINT_ROWS");
+diff --git a/sc/source/filter/excel/xipage.cxx b/sc/source/filter/excel/xipage.cxx
+index 1c4e4a1bc375..7ac03a3bc0f8 100644
+--- a/sc/source/filter/excel/xipage.cxx
++++ b/sc/source/filter/excel/xipage.cxx
+@@ -18,6 +18,8 @@
+  */
+ 
+ #include <xipage.hxx>
++#include <algorithm>
++#include <cmath>
+ #include <svl/itemset.hxx>
+ #include <vcl/graph.hxx>
+ #include <scitems.hxx>
+@@ -50,6 +52,18 @@ void XclImpPageSettings::Initialize()
+     mbValidPaper = false;
+ }
+ 
++namespace {
++
++/** A page margin is a double taken from the file. One that is not finite or is below 0 counts as 0 and none is kept above
++    100 in: a chart sheet's chart is sized from the paper less these (FinalizeTabChart), so a margin of -1000 in made a
++    chart, and a printout, of 45,000 pages. */
++double lclFileMargin( double fInch )
++{
++    return (std::isfinite( fInch ) && fInch > 0.0) ? std::min( fInch, 100.0 ) : 0.0;
++}
++
++} // namespace
++
+ void XclImpPageSettings::ReadSetup( XclImpStream& rStrm )
+ {
+     OSL_ENSURE_BIFF( GetBiff() >= EXC_BIFF4 );
+@@ -76,8 +90,8 @@ void XclImpPageSettings::ReadSetup( XclImpStream& rStrm )
+     {
+         maData.mnHorPrintRes = rStrm.ReaduInt16();
+         maData.mnVerPrintRes = rStrm.ReaduInt16();
+-        maData.mfHeaderMargin = rStrm.ReadDouble();
+-        maData.mfFooterMargin = rStrm.ReadDouble();
++        maData.mfHeaderMargin = lclFileMargin( rStrm.ReadDouble() );
++        maData.mfFooterMargin = lclFileMargin( rStrm.ReadDouble() );
+         maData.mnCopies = rStrm.ReaduInt16();
+ 
+         maData.mbDraftQuality = ::get_flag( nFlags, EXC_SETUP_DRAFT );
+@@ -90,10 +104,10 @@ void XclImpPageSettings::ReadMargin( XclImpStream& rStrm )
+ {
+     switch( rStrm.GetRecId() )
+     {
+-        case EXC_ID_LEFTMARGIN:     maData.mfLeftMargin = rStrm.ReadDouble();   break;
+-        case EXC_ID_RIGHTMARGIN:    maData.mfRightMargin = rStrm.ReadDouble();  break;
+-        case EXC_ID_TOPMARGIN:      maData.mfTopMargin = rStrm.ReadDouble();    break;
+-        case EXC_ID_BOTTOMMARGIN:   maData.mfBottomMargin = rStrm.ReadDouble(); break;
++        case EXC_ID_LEFTMARGIN:     maData.mfLeftMargin = lclFileMargin( rStrm.ReadDouble() );   break;
++        case EXC_ID_RIGHTMARGIN:    maData.mfRightMargin = lclFileMargin( rStrm.ReadDouble() );  break;
++        case EXC_ID_TOPMARGIN:      maData.mfTopMargin = lclFileMargin( rStrm.ReadDouble() );    break;
++        case EXC_ID_BOTTOMMARGIN:   maData.mfBottomMargin = lclFileMargin( rStrm.ReadDouble() ); break;
+         default:    OSL_FAIL( "XclImpPageSettings::ReadMargin - unknown record" );
+     }
+ }

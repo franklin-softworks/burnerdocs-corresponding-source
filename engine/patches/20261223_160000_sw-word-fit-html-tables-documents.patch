@@ -1,0 +1,492 @@
+diff --git a/sw/source/filter/ww8/wrtww8.cxx b/sw/source/filter/ww8/wrtww8.cxx
+index 6cd7e87..44e3d0d 100644
+--- a/sw/source/filter/ww8/wrtww8.cxx
++++ b/sw/source/filter/ww8/wrtww8.cxx
+@@ -17,6 +17,15 @@
+  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
+  */
+ 
++#include <algorithm>
++#include <numeric>
++#include <frmfmt.hxx>
++#include <fmtornt.hxx>
++#include <editeng/fhgtitem.hxx>
++#include <charatr.hxx>
++#include <ndhints.hxx>
++#include <txatbase.hxx>
++#include <editeng/wghtitem.hxx>
+ #include <memory>
+ #include <iostream>
+ 
+@@ -3435,6 +3444,457 @@ struct FlyStartNodeLookupScope
+ };
+ }
+ 
++#ifdef __EMSCRIPTEN__
++// BUG-182: an HTML import has no layout, so nothing shrinks a table that is wider than its space
++// (a large pixel width, a long word, a wide picture), and Word cuts it off at the paper's edge.
++// Before a Word or RTF export of such a document, a table that is wider than its space gets new
++// column widths if its longest words still fit there: no column is narrower than its longest word,
++// picture or box, and only columns with room to spare give up width. A table whose words would have
++// to break, a table that fits, and a table in a text box are not touched.
++namespace
++{
++struct FitCell
++{
++    SwTableBox* pBox;
++    tools::Long nLeft;
++    tools::Long nRight;
++    size_t nFirstCol;
++    size_t nEndCol;
++};
++
++constexpr tools::Long FIT_TOLERANCE = 20;
++constexpr double FIT_MIN_COLUMN = 240;
++// inner cell margin that a crowded table is reduced to (about 2 pixels)
++constexpr sal_uInt16 FIT_PADDING = 29;
++
++void lcl_CollectCells(SwTableLines& rLines, tools::Long nLeft, std::vector<FitCell>& rCells)
++{
++    for (SwTableLine* pLine : rLines)
++    {
++        tools::Long nPos = nLeft;
++        for (SwTableBox* pBox : pLine->GetTabBoxes())
++        {
++            const tools::Long nWidth = pBox->GetFrameFormat()->GetFrameSize().GetWidth();
++            rCells.push_back({ pBox, nPos, nPos + nWidth, 0, 0 });
++            if (!pBox->GetTabLines().empty())
++                lcl_CollectCells(pBox->GetTabLines(), nPos, rCells);
++            nPos += nWidth;
++        }
++    }
++}
++
++// The column edges of a table in the units of its cell widths, and each cell's columns.
++std::vector<tools::Long> lcl_Columns(SwTable& rTable, std::vector<FitCell>& rCells)
++{
++    lcl_CollectCells(rTable.GetTabLines(), 0, rCells);
++    std::vector<tools::Long> aAll{ 0 };
++    for (const FitCell& rCell : rCells)
++    {
++        aAll.push_back(rCell.nLeft);
++        aAll.push_back(rCell.nRight);
++    }
++    std::sort(aAll.begin(), aAll.end());
++    std::vector<tools::Long> aEdges{ 0 };
++    for (tools::Long nEdge : aAll)
++        if (nEdge - aEdges.back() > FIT_TOLERANCE)
++            aEdges.push_back(nEdge);
++
++    auto const aNearest = [&aEdges](tools::Long nPos) {
++        size_t nBest = 0;
++        for (size_t i = 1; i < aEdges.size(); ++i)
++            if (std::abs(aEdges[i] - nPos) < std::abs(aEdges[nBest] - nPos))
++                nBest = i;
++        return nBest;
++    };
++    for (FitCell& rCell : rCells)
++    {
++        rCell.nFirstCol = aNearest(rCell.nLeft);
++        rCell.nEndCol = aNearest(rCell.nRight);
++    }
++    return aEdges;
++}
++
++std::vector<double> lcl_ColumnMinimums(SwDoc& rDoc, const std::vector<FitCell>& rCells,
++                                       size_t nColumns, bool bReduced);
++
++// bReduced: as it will be once lcl_ReducePadding has run
++double lcl_Padding(const SwTableBox& rBox, bool bReduced = false)
++{
++    const SvxBoxItem& rItem = rBox.GetFrameFormat()->GetBox();
++    double fPadding = 0;
++    for (SvxBoxItemLine eLine : { SvxBoxItemLine::LEFT, SvxBoxItemLine::RIGHT })
++    {
++        const sal_Int16 nDistance = rItem.GetDistance(eLine);
++        fPadding += bReduced ? std::min<sal_Int16>(nDistance, FIT_PADDING) : nDistance;
++    }
++    return fPadding;
++}
++
++// How wide a character is, in parts of the font height: an estimate, there is nothing to measure
++// with. Rounded up from the Times and Arial advance widths.
++double lcl_CharWidth(sal_Unicode c)
++{
++    switch (c)
++    {
++        case 'i': case 'j': case 'l': case 'I': case '.': case ',': case ':': case ';':
++        case '\'': case '|': case '!':
++            return 0.28;
++        case 'f': case 'r': case 't': case '(': case ')': case '[': case ']': case '-': case '/':
++            return 0.36;
++        case 'm': case 'w': case 'M': case 'W': case '@': case '%':
++            return 0.89;
++        default:
++            break;
++    }
++    if (c >= 'A' && c <= 'Z')
++        return 0.70;
++    return 0.52;
++}
++
++// The longest word of a paragraph in twips. Each run counts with its own size and weight: an HTML
++// page often sets them on words (<font size>, <b>, <strong>), not on the paragraph.
++double lcl_LongestWord(SwDoc& rDoc, const SwTextNode& rNode)
++{
++    const OUString& rText = rNode.GetText();
++    const sal_Int32 nLength = rText.getLength();
++    std::vector<sal_Int32> aEdges{ 0, nLength };
++    if (const SwpHints* pHints = rNode.GetpSwpHints())
++    {
++        for (size_t i = 0; i < pHints->Count(); ++i)
++        {
++            const SwTextAttr* pHint = pHints->Get(i);
++            aEdges.push_back(std::min(pHint->GetStart(), nLength));
++            if (pHint->End())
++                aEdges.push_back(std::min(*pHint->End(), nLength));
++        }
++    }
++    std::sort(aEdges.begin(), aEdges.end());
++    aEdges.erase(std::unique(aEdges.begin(), aEdges.end()), aEdges.end());
++
++    double fWidest = 0;
++    double fRun = 0;
++    for (size_t nPart = 0; nPart + 1 < aEdges.size(); ++nPart)
++    {
++        SfxItemSetFixed<RES_CHRATR_FONTSIZE, RES_CHRATR_FONTSIZE, RES_CHRATR_WEIGHT,
++                        RES_CHRATR_WEIGHT>
++            aSet(rDoc.GetAttrPool());
++        rNode.GetParaAttr(aSet, aEdges[nPart], aEdges[nPart + 1]);
++        const double fHeight = aSet.Get(RES_CHRATR_FONTSIZE).GetHeight()
++                               * (aSet.Get(RES_CHRATR_WEIGHT).GetWeight() > WEIGHT_MEDIUM ? 1.07 : 1.0);
++        for (sal_Int32 nChar = aEdges[nPart]; nChar < aEdges[nPart + 1]; ++nChar)
++        {
++            const sal_Unicode c = rText[nChar];
++            if (c <= ' ')
++                fRun = 0;
++            else if (c >= 0x2E80) // CJK and what follows breaks anywhere
++            {
++                fRun = 0;
++                fWidest = std::max(fWidest, fHeight);
++            }
++            else
++            {
++                fRun += lcl_CharWidth(c) * fHeight;
++                fWidest = std::max(fWidest, fRun);
++            }
++        }
++    }
++    if (fWidest <= 0)
++        return 0;
++    // what the paragraph leaves of its cell to the words: its indents, a list's included
++    // (summed as SwTextNode::GetMinMaxSize does)
++    const SwAttrSet& rAttr = rNode.GetSwAttrSet();
++    const tools::Long nIndent = rAttr.GetTextLeftMargin().ResolveTextLeft({})
++                                + rNode.GetLeftMarginWithNum(true)
++                                + rAttr.GetRightMargin().ResolveRight({});
++    return fWidest + std::max<tools::Long>(nIndent, 0);
++}
++
++// The width a cell needs so that no word is broken: an estimate, there is nothing to measure with.
++double lcl_CellMinimum(SwDoc& rDoc, const SwTableBox& rBox, bool bReduced)
++{
++    double fWidest = 0;
++    const SwStartNode* pStart = rBox.GetSttNd();
++    if (!pStart)
++        return 0;
++    for (SwNodeOffset i = pStart->GetIndex() + 1; i < pStart->EndOfSectionIndex(); ++i)
++    {
++        SwNode* pNode = rDoc.GetNodes()[i];
++        if (SwTableNode* pTableNode = pNode->GetTableNode())
++        {
++            std::vector<FitCell> aCells;
++            const std::vector<tools::Long> aEdges = lcl_Columns(pTableNode->GetTable(), aCells);
++            const std::vector<double> aMins
++                = lcl_ColumnMinimums(rDoc, aCells, aEdges.size() - 1, bReduced);
++            fWidest = std::max(fWidest, std::accumulate(aMins.begin(), aMins.end(), 0.0));
++            i = pTableNode->EndOfSectionIndex();
++        }
++        else if (const SwTextNode* pTextNode = pNode->GetTextNode())
++        {
++            fWidest = std::max(fWidest, lcl_LongestWord(rDoc, *pTextNode));
++            // a picture or a box cannot break: a narrower column pushes it, or what follows it,
++            // off the paper (a percentage one shrinks with its column)
++            for (const SwFrameFormat* pFly : pTextNode->GetAnchoredFlys())
++            {
++                const SwFormatFrameSize& rSize = pFly->GetFrameSize();
++                const sal_uInt8 nPercent = rSize.GetWidthPercent();
++                if (nPercent == 0 || nPercent == SwFormatFrameSize::SYNCED)
++                    fWidest = std::max<double>(fWidest, rSize.GetWidth()
++                                                            + pFly->GetLRSpace().ResolveLeft({})
++                                                            + pFly->GetLRSpace().ResolveRight({}));
++            }
++        }
++    }
++    return fWidest + lcl_Padding(rBox, bReduced);
++}
++
++std::vector<double> lcl_ColumnMinimums(SwDoc& rDoc, const std::vector<FitCell>& rCells,
++                                       size_t nColumns, bool bReduced)
++{
++    std::vector<double> aMins(nColumns, FIT_MIN_COLUMN);
++    std::vector<std::pair<double, const FitCell*>> aSpans;
++    for (const FitCell& rCell : rCells)
++    {
++        if (!rCell.pBox->GetSttNd() || rCell.nEndCol <= rCell.nFirstCol)
++            continue;
++        const double fMin = lcl_CellMinimum(rDoc, *rCell.pBox, bReduced);
++        if (rCell.nEndCol - rCell.nFirstCol == 1)
++            aMins[rCell.nFirstCol] = std::max(aMins[rCell.nFirstCol], fMin);
++        else
++            aSpans.emplace_back(fMin, &rCell);
++    }
++    for (const auto& [fMin, pCell] : aSpans)
++    {
++        double fHave = 0;
++        for (size_t i = pCell->nFirstCol; i < pCell->nEndCol; ++i)
++            fHave += aMins[i];
++        if (fMin > fHave)
++            for (size_t i = pCell->nFirstCol; i < pCell->nEndCol; ++i)
++                aMins[i] += (fMin - fHave) / (pCell->nEndCol - pCell->nFirstCol);
++    }
++    return aMins;
++}
++
++// Column widths that add up to fTarget, which is at least the sum of the minimums: the room above
++// the minimums is shared as before.
++std::vector<double> lcl_FitColumns(const std::vector<double>& rWidths,
++                                   const std::vector<double>& rMins, double fTarget)
++{
++    const size_t nColumns = rWidths.size();
++    std::vector<double> aResult(nColumns);
++    const double fMins = std::accumulate(rMins.begin(), rMins.end(), 0.0);
++    double fExtra = 0;
++    for (size_t i = 0; i < nColumns; ++i)
++        fExtra += std::max(rWidths[i] - rMins[i], 0.0);
++    for (size_t i = 0; i < nColumns; ++i)
++        aResult[i] = fExtra > 0
++                         ? rMins[i] + std::max(rWidths[i] - rMins[i], 0.0) * (fTarget - fMins) / fExtra
++                         : rMins[i] * fTarget / fMins;
++    return aResult;
++}
++
++// Reduces the inner left and right margins of a table or a cell.
++void lcl_ReducePadding(SwFrameFormat& rFormat)
++{
++    SvxBoxItem aBox(rFormat.GetBox());
++    bool bChanged = false;
++    for (SvxBoxItemLine eLine : { SvxBoxItemLine::LEFT, SvxBoxItemLine::RIGHT })
++    {
++        if (aBox.GetDistance(eLine) > FIT_PADDING)
++        {
++            aBox.SetDistance(FIT_PADDING, eLine);
++            bChanged = true;
++        }
++    }
++    if (bChanged)
++        rFormat.SetFormatAttr(aBox);
++}
++
++tools::Long lcl_TextWidth(const SwFrameFormat& rPage)
++{
++    const SvxLRSpaceItem& rLR = rPage.GetLRSpace();
++    return rPage.GetFrameSize().GetWidth() - rLR.ResolveLeft({}) - rLR.ResolveRight({});
++}
++
++// nSpace: the room the table has. nPage: what the Word writers take percentages of. bRtf: the RTF
++// writer takes the cells' own widths, which can add up to more than the table's width (nowrap);
++// the DOCX writer scales them to the table's width.
++// Returns false if this table, or one inside it, stays wider than its room. bApply false: only that answer, nothing
++// is changed.
++bool lcl_FitTable(SwDoc& rDoc, SwTableNode& rTableNode, tools::Long nSpace, tools::Long nPage,
++                  bool bRtf, bool bApply)
++{
++    SwTable& rTable = rTableNode.GetTable();
++    SwFrameFormat* pFormat = rTable.GetFrameFormat();
++    const SwFormatFrameSize& rSize = pFormat->GetFrameSize();
++    const sal_Int16 eOrient = pFormat->GetHoriOrient().GetHoriOrient();
++    int nPercent = rSize.GetWidthPercent();
++    if (eOrient == text::HoriOrientation::FULL || eOrient == text::HoriOrientation::NONE)
++        nPercent = 100;
++    const bool bRelative = rSize.GetWidth() > USHRT_MAX / 2;
++    const tools::Long nWanted = nPercent ? nSpace * nPercent / 100
++                                         : (bRelative ? nSpace : rSize.GetWidth());
++    // the width the writers would give it
++    const tools::Long nNatural
++        = nPercent ? nPage * nPercent / 100 : (bRelative ? nPage : rSize.GetWidth());
++
++    std::vector<FitCell> aCells;
++    const std::vector<tools::Long> aEdges = lcl_Columns(rTable, aCells);
++    const size_t nColumns = aEdges.size() - 1;
++    const tools::Long nUnits = aEdges.back();
++    const tools::Long nTarget = std::min(nWanted, nSpace);
++    const tools::Long nFormat = rSize.GetWidth();
++    const tools::Long nWritten
++        = bRtf && nFormat > 0 ? std::max<sal_Int64>(nNatural, sal_Int64(nNatural) * nUnits / nFormat)
++                              : nNatural;
++    const bool bTooWide = nWritten > nSpace + FIT_TOLERANCE;
++    // Word joins tables that follow one another without a paragraph and places the rows of all of them by the
++    // first: narrowing one of them would move the others. Such tables stay as they are.
++    const SwNode* pBefore = rDoc.GetNodes()[rTableNode.GetIndex() - 1];
++    const bool bJoined = (pBefore->IsEndNode() && pBefore->StartOfSectionNode()->IsTableNode())
++                         || rDoc.GetNodes()[rTableNode.EndOfSectionIndex() + 1]->IsTableNode();
++    bool bFit = bTooWide && !bJoined && nTarget > 0 && nColumns > 0 && nUnits > 0;
++
++    std::vector<double> aMins;
++    bool bReducePadding = false;
++    double fTarget = nTarget;
++    if (bFit)
++    {
++        aMins = lcl_ColumnMinimums(rDoc, aCells, nColumns, false);
++        double fNeed = std::accumulate(aMins.begin(), aMins.end(), 0.0);
++        if (fNeed > nSpace)
++        {
++            // crowded: the inner cell margins give way before any word does
++            bReducePadding = true;
++            aMins = lcl_ColumnMinimums(rDoc, aCells, nColumns, true);
++            fNeed = std::accumulate(aMins.begin(), aMins.end(), 0.0);
++        }
++        // Words that would break even so: the table stays as it is. A table that wants only a
++        // part of the space takes more of it before a word breaks.
++        bFit = fNeed <= nSpace;
++        fTarget = std::max(fTarget, fNeed);
++    }
++
++    // Inside a table that stays wider than its room, the tables stay too: Word widens a column around a wide
++    // table, and that can be what holds the column's neighbours on the paper.
++    if (bTooWide && !bFit)
++        return false;
++
++    std::vector<tools::Long> aNewEdges(aEdges.size(), 0);
++    if (bFit)
++    {
++        std::vector<double> aWidths(nColumns);
++        for (size_t i = 0; i < nColumns; ++i)
++            aWidths[i] = double(aEdges[i + 1] - aEdges[i]) * nWritten / nUnits;
++        const std::vector<double> aFitted = lcl_FitColumns(aWidths, aMins, fTarget);
++        double fPos = 0;
++        for (size_t i = 0; i < nColumns; ++i)
++        {
++            fPos += aFitted[i];
++            aNewEdges[i + 1] = static_cast<tools::Long>(fPos + 0.5);
++        }
++    }
++
++    // the tables inside the cells, against the room their cell will have
++    auto const aInside = [&](bool bChange) {
++        bool bAllFit = true;
++        for (const FitCell& rCell : aCells)
++        {
++            const SwStartNode* pStart = rCell.pBox->GetSttNd();
++            if (!pStart || nUnits <= 0)
++                continue;
++            const tools::Long nCell
++                = bFit ? aNewEdges[rCell.nEndCol] - aNewEdges[rCell.nFirstCol]
++                       : static_cast<tools::Long>(sal_Int64(rCell.nRight - rCell.nLeft)
++                                                  * std::min(nWritten, nSpace) / nUnits);
++            // before the change the margins of a crowded table are not yet reduced
++            const tools::Long nInner
++                = nCell - static_cast<tools::Long>(lcl_Padding(*rCell.pBox, !bChange && bReducePadding));
++            for (SwNodeOffset i = pStart->GetIndex() + 1; i < pStart->EndOfSectionIndex(); ++i)
++            {
++                if (SwTableNode* pNested = rDoc.GetNodes()[i]->GetTableNode())
++                {
++                    if (nInner > 0 && !lcl_FitTable(rDoc, *pNested, nInner, nPage, bRtf, bChange))
++                        bAllFit = false;
++                    i = pNested->EndOfSectionIndex();
++                }
++            }
++        }
++        return bAllFit;
++    };
++    const bool bInside = aInside(false);
++    // Narrowing a table around one that stays wider than its cell would cut or cover what is in them: this one
++    // stays too, with everything in it.
++    if (bFit && !bInside)
++        return false;
++    if (!bApply)
++        return bInside;
++
++    if (bFit)
++    {
++        if (bReducePadding)
++        {
++            lcl_ReducePadding(*pFormat);
++            for (const FitCell& rCell : aCells)
++                if (rCell.pBox->GetSttNd())
++                    lcl_ReducePadding(*rCell.pBox->ClaimFrameFormat());
++        }
++        // The writers take the columns of an imported HTML table from its HTML layout, which
++        // still has the old widths: drop it, so that they read the cells.
++        rTable.SetHTMLTableLayout(std::shared_ptr<SwHTMLTableLayout>());
++        // Word sizes a table written as a percentage against its real cell, which our widths only
++        // estimate: it stays one, and only the columns' shares of it change. RTF has no such thing.
++        // An indented table is the exception: its percentage is of the whole width, past the indent.
++        const bool bKeepPercent = !bRtf && nPercent > 0 && nPercent <= 100
++                                  && fTarget <= nWanted + FIT_TOLERANCE
++                                  && pFormat->GetLRSpace().ResolveLeft({}) <= 0;
++        SwFormatFrameSize aTableSize(pFormat->GetFrameSize());
++        aTableSize.SetWidth(aNewEdges.back());
++        if (!bKeepPercent)
++            aTableSize.SetWidthPercent(0);
++        pFormat->SetFormatAttr(aTableSize);
++        if (!bKeepPercent
++            && (eOrient == text::HoriOrientation::FULL || eOrient == text::HoriOrientation::NONE))
++            pFormat->SetFormatAttr(SwFormatHoriOrient(0, text::HoriOrientation::LEFT));
++        // The table first: a change of its width rescales every cell by the same factor
++        // (SwTable::AdjustWidths), so the cells are written after it.
++        for (const FitCell& rCell : aCells)
++        {
++            SwFrameFormat* pBoxFormat = rCell.pBox->ClaimFrameFormat();
++            SwFormatFrameSize aBoxSize(pBoxFormat->GetFrameSize());
++            aBoxSize.SetWidth(aNewEdges[rCell.nEndCol] - aNewEdges[rCell.nFirstCol]);
++            pBoxFormat->SetFormatAttr(aBoxSize);
++        }
++    }
++
++    aInside(true);
++    return bInside;
++}
++
++void lcl_FitTablesWithoutLayout(SwDoc& rDoc, bool bRtf)
++{
++    const tools::Long nPage = lcl_TextWidth(rDoc.GetPageDesc(0).GetMaster());
++    for (SwNodeOffset i(0); i < rDoc.GetNodes().Count(); ++i)
++    {
++        SwTableNode* pTableNode = rDoc.GetNodes()[i]->GetTableNode();
++        // a table inside a cell (also inside a section in a cell) is fitted with its outer table
++        if (!pTableNode || pTableNode->StartOfSectionNode()->FindTableBoxStartNode())
++            continue;
++        const SwPageDesc* pDesc = pTableNode->FindPageDesc();
++        tools::Long nSpace = pDesc ? lcl_TextWidth(pDesc->GetMaster()) : nPage;
++        // A table in a text box (a floated block) stays as it is: narrower columns make the box
++        // taller, and Word cuts a box at the end of its page.
++        if (pTableNode->GetFlyFormat())
++            continue;
++        nSpace -= std::max<tools::Long>(
++            pTableNode->GetTable().GetFrameFormat()->GetLRSpace().ResolveLeft({}), 0);
++        if (nSpace > 0)
++            lcl_FitTable(rDoc, *pTableNode, nSpace,
++                         pDesc ? lcl_TextWidth(pDesc->GetMaster()) : nPage, bRtf, true);
++    }
++}
++}
++#endif
++
+ ErrCode MSWordExportBase::ExportDocument( bool bWriteAll )
+ {
+     FlyStartNodeLookupScope aFlyStartNodeLookupScope(m_rDoc);
+@@ -3461,6 +3921,13 @@ ErrCode MSWordExportBase::ExportDocument( bool bWriteAll )
+     m_pRedlAuthors = nullptr;
+     m_aTOXArr.clear();
+ 
++#ifdef __EMSCRIPTEN__
++    // BUG-182: before the frames are collected, their sizes are cached there
++    if (m_rDoc.GetAllLayouts().empty()
++        && (GetExportFormat() == ExportFormat::DOCX || GetExportFormat() == ExportFormat::RTF))
++        lcl_FitTablesWithoutLayout(m_rDoc, GetExportFormat() == ExportFormat::RTF);
++#endif
++
+     // #i81405# - Collect anchored objects before changing the redline mode.
+     m_aFrames = GetFrames( m_rDoc, bWriteAll? nullptr : m_pOrigPam );
+ 
