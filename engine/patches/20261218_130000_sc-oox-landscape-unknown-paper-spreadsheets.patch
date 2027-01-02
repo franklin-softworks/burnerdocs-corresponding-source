@@ -1,0 +1,23 @@
+diff --git a/sc/source/filter/oox/pagesettings.cxx b/sc/source/filter/oox/pagesettings.cxx
+index 34062acd893f..42ff0bc0e659 100644
+--- a/sc/source/filter/oox/pagesettings.cxx
++++ b/sc/source/filter/oox/pagesettings.cxx
+@@ -954,6 +954,18 @@ void PageSettingsConverter::writePageSettingsProperties(
+                 ::std::swap( aSize.Width, aSize.Height );
+             rPropSet.setProperty( PROP_Size, aSize );
+         }
++        else if( bLandscape && !bChartSheet )
++        {
++            // BUG-135: a paper size Excel does not know (paperSize="0", as some writers emit) leaves the
++            // style's own size; the orientation is then only a flag and the sheet printed upright. Turn the
++            // size already in the style (the application's paper) to the long side first, as Excel does.
++            awt::Size aCurrent;
++            if( rPropSet.getProperty( aCurrent, PROP_Size ) && aCurrent.Width > 0 && aCurrent.Height > aCurrent.Width )
++            {
++                ::std::swap( aCurrent.Width, aCurrent.Height );
++                rPropSet.setProperty( PROP_Size, aCurrent );
++            }
++        }
+     }
+ 
+     // header/footer

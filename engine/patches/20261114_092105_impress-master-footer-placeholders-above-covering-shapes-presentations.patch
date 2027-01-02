@@ -1,0 +1,37 @@
+diff --git a/sd/source/filter/ppt/pptin.cxx b/sd/source/filter/ppt/pptin.cxx
+index 9225566..873f6a4 100644
+--- a/sd/source/filter/ppt/pptin.cxx
++++ b/sd/source/filter/ppt/pptin.cxx
+@@ -928,6 +928,32 @@ bool ImplSdPPTImport::Import()
+                         pObj.clear();
+                     }
+                 }
++#ifdef __EMSCRIPTEN__
++                // BUG-83 (p-187c): the master's date, footer and slide-number placeholders are created before the master's other shapes are imported, so a
++                // background picture that PowerPoint draws BELOW the slide number ended up ABOVE it and hid it ("37" under a flag). PowerPoint shows these
++                // three on top of the master's other shapes; so a placeholder that an imported shape above it overlaps is moved to the top. Only a shape that is not a
++                // placeholder counts as a cover: a placeholder nothing covers keeps its place, and the master's title or body placeholder overlapping it never
++                // triggers the move; but a moved placeholder goes to the very top, so it then also sits above the master's title and body placeholders.
++                if (pMPage->GetPageKind() == PageKind::Standard)
++                {
++                    for (const PresObjKind eKind : { PresObjKind::DateTime, PresObjKind::Footer, PresObjKind::SlideNumber })
++                    {
++                        SdrObject* pPres = pMPage->GetPresObj(eKind);
++                        if (!pPres)
++                            continue;
++                        const ::tools::Rectangle aPresRect(pPres->GetSnapRect());
++                        bool bCovered = false;
++                        for (size_t n = pPres->GetOrdNum() + 1; n < pMPage->GetObjCount() && !bCovered; ++n)
++                        {
++                            SdrObject* pAbove = pMPage->GetObj(n);
++                            if (pAbove && pMPage->GetPresObjKind(pAbove) == PresObjKind::NONE && pAbove->GetSnapRect().Overlaps(aPresRect))
++                                bCovered = true;
++                        }
++                        if (bCovered)
++                            pMPage->SetObjectOrdNum(pPres->GetOrdNum(), pMPage->GetObjCount() - 1);
++                    }
++                }
++#endif
+             }
+         }
+         if (xStbMgr)
